@@ -1,0 +1,18 @@
+{
+  "name": "Crecimiento Infantil | Matrona Karina Romero",
+  "short_name": "Crecimiento Infantil",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fbf8f7",
+  "theme_color": "#8E485F",
+  "description": "Herramienta local de apoyo para la evaluación del crecimiento infantil.",
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
