@@ -1,84 +1,96 @@
-(() => {
+(function(){
   "use strict";
-  const $ = id => document.getElementById(id);
-  const form = $("assessment");
-  const results = $("results");
-  const messages = $("messages");
-  let deferredInstall = null;
-
-  function daysBetween(a,b){ return Math.floor((Date.UTC(b.getFullYear(),b.getMonth(),b.getDate())-Date.UTC(a.getFullYear(),a.getMonth(),a.getDate()))/86400000); }
-  function parseDate(value){ if(!value) return null; const [y,m,d]=value.split("-").map(Number); const date=new Date(y,m-1,d); return Number.isNaN(date.getTime())?null:date; }
-  function addCalendarMonths(date, months){ const d=new Date(date.getFullYear(),date.getMonth(),date.getDate()); const day=d.getDate(); d.setDate(1); d.setMonth(d.getMonth()+months); const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(); d.setDate(Math.min(day,last)); return d; }
-  function ageLabel(days){
-    if(days < 0) return "Fecha inválida";
-    const weeks=Math.floor(days/7), rem=days%7;
-    const months=Math.floor(days/30.4375);
-    const years=Math.floor(months/12), m=months%12;
-    return `${years ? years+" a " : ""}${m} m · ${weeks} sem + ${rem} días`;
+  const $=id=>document.getElementById(id), form=$("assessment"), G=window.Growth;
+  let tables=null,state=null,deferredInstall=null;
+  const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
+  $("dob").max=today();$("evalDate").max=today();$("evalDate").value=today();
+  function setStatus(id,text,cls=""){const el=$(id);el.textContent=text;el.className="status "+cls;}
+  function msg(text,kind="ok"){const el=document.createElement("div");el.className="message "+kind;el.textContent=text;$("messages").append(el);}
+  function clearOutput(){state=null;$("messages").replaceChildren();$("ageResults").replaceChildren();$("indicatorResults").replaceChildren();$("charts").replaceChildren();$("clinicalNotes").replaceChildren();$("clinical").classList.add("hidden");$("summary").classList.add("hidden");$("results").classList.add("hidden");$("observations").value="";$("pdfBtn").disabled=true;$("pdfStatus").textContent="";}
+  function reset(setToday=false){form.reset();$("dob").value="";$("evalDate").value=setToday?today():"";$("gaDays").value="";clearOutput();}
+  const num=id=>$(id).value===""?null:Number($(id).value);
+  function card(label,value){const el=document.createElement("div"),l=document.createElement("small"),v=document.createElement("strong");el.className="age-card";l.textContent=label;v.textContent=value;el.append(l,v);$("ageResults").append(el);}
+  function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+  const fmt=(v,d=2)=>v===null||v===undefined?"—":Number(v).toLocaleString("es-CL",{minimumFractionDigits:d,maximumFractionDigits:d});
+  const pct=p=>p==null?"—":p<.1?"<0,1":p>99.9?">99,9":fmt(p,1);
+  function addIndicator(r){
+    const block=el("article","indicator"+((r.flag||r.z===null)?" warning":""));
+    block.append(el("h3","",r.short+" · "+r.label),el("p","observed","Valor utilizado: "+fmt(r.y,r.unit==="cm"?1:2)+" "+r.unit));
+    const metrics=el("div","metrics");
+    for(const [label,v] of [["Puntaje Z",fmt(r.z)],["Percentil derivado",pct(r.percentile)]]){const m=el("div","metric");m.append(el("strong","",v),el("span","",label));metrics.append(m);}
+    block.append(metrics,el("div","classification",r.classification));
+    if(r.reason)block.append(el("p","",r.reason));
+    block.append(el("p","","OMS 2006 · "+(r.key==="BMI"?"indicador complementario":"revisión orientativa")));
+    $("indicatorResults").append(block);
   }
-  function addMessage(text,type){ const el=document.createElement("div");el.className=`message ${type}`;el.textContent=text;messages.appendChild(el); }
-  function numeric(id){const v=$(id).value.trim();return v===""?null:Number(v);}
-  function clearOutput(){messages.replaceChildren();$("ageResults").replaceChildren();results.classList.add("hidden");}
-  function card(label,value){const el=document.createElement("div");el.className="age-card";const small=document.createElement("small");small.textContent=label;const strong=document.createElement("strong");strong.textContent=value;el.append(small,strong);$("ageResults").append(el);}
-
-  form.addEventListener("submit", e => {
-    e.preventDefault(); clearOutput();
-    const dob=parseDate($("dob").value), evalDate=parseDate($("evalDate").value);
-    const sex=$("sex").value, gw=numeric("gaWeeks"), gd=numeric("gaDays"), bw=numeric("birthWeight");
-    const weight=numeric("weight"), height=numeric("height"), hc=numeric("hc"), position=$("position").value;
-    let errors=[];
-    if(!sex) errors.push("Selecciona el sexo de referencia.");
-    if(!dob || !evalDate) errors.push("Ingresa ambas fechas.");
-    if(dob && evalDate && daysBetween(dob,evalDate)<0) errors.push("La fecha de evaluación no puede ser anterior al nacimiento.");
-    if(gw!==null && (!Number.isInteger(gw)||gw<20||gw>42)) errors.push("La edad gestacional en semanas debe estar entre 20 y 42.");
-    if(gd!==null && (!Number.isInteger(gd)||gd<0||gd>6)) errors.push("Los días de edad gestacional deben estar entre 0 y 6.");
-    if((gw===null)!==(bw===null)) errors.push("Para evaluar prematuridad, ingresa tanto edad gestacional como peso al nacer.");
-    if(bw!==null && (bw<300||bw>6500)) errors.push("Revisa el peso al nacer: está fuera del rango de digitación configurado.");
-    if(weight!==null && (weight<300||weight>40000)) errors.push("Revisa el peso actual: está fuera del rango de digitación configurado.");
-    if(height!==null && (height<30||height>130)) errors.push("Revisa la longitud/talla: está fuera del rango de digitación configurado.");
-    if(hc!==null && (hc<20||hc>65)) errors.push("Revisa el perímetro cefálico: está fuera del rango de digitación configurado.");
-    if((height!==null)!==(position!=="")) errors.push("Selecciona la posición de medición cuando ingreses longitud/talla.");
-    if(gw!==null && gw>=37) errors.push("La edad gestacional ingresada no indica prematuridad; verifica el antecedente si esperabas una edad corregida.");
-    if(errors.length){errors.forEach(x=>addMessage(x,"error"));results.classList.remove("hidden");return;}
-
-    const chronologicalDays=daysBetween(dob,evalDate);
-    if(chronologicalDays>1827){addMessage("La edad supera el alcance de esta aplicación (hasta 5 años). No se calcularán indicadores.", "error");results.classList.remove("hidden");return;}
-    addMessage("Validación básica de fechas y rangos de digitación completada. Esto no equivale a validar clínicamente las mediciones.", "ok");
-    card("Edad cronológica",ageLabel(chronologicalDays));
-
-    if(gw!==null && gw<37){
-      const gestDays=gw*7+(gd||0), prematurityDays=280-gestDays;
-      const pmaDays=gestDays+chronologicalDays;
-      const correctedDays=chronologicalDays-prematurityDays;
-      let category, correctionMonths;
-      if(bw<1500 || gw<32){category="RN muy bajo peso";correctionMonths=24;}
-      else if(gw>=32 && gw<34 && bw>1500){category="Prematuro moderado";correctionMonths=12;}
-      else if(gw>=34 && gw<37 && bw>=1500){category="Prematuro tardío";correctionMonths=6;}
-      else {category="Categoría no resuelta";correctionMonths=0;}
-      card("Edad postmenstrual",ageLabel(pmaDays));
-      card("Edad corregida",correctedDays>=0?ageLabel(correctedDays):"Aún no alcanza FPP");
-      addMessage(`Antecedente: ${category}. Según la tabla MINSAL 2021, el período de corrección aplicable es hasta ${correctionMonths} meses de edad corregida.`, "ok");
-      if(pmaDays<280) addMessage("Menor de 40 semanas postmenstruales: corresponde revisar la curva intrauterina nacional Alarcón–Pittaluga. Esta versión aún no la calcula.", "error");
-      if(correctedDays<0) addMessage("La edad postmenstrual aún es menor de 40 semanas; no se aplican aquí los indicadores OMS de edad corregida.", "error");
-      const estimatedDueDate = new Date(dob.getFullYear(),dob.getMonth(),dob.getDate()+prematurityDays);
-      const correctionEndDate = addCalendarMonths(estimatedDueDate, correctionMonths);
-      if(correctionMonths>0 && evalDate<=correctionEndDate) addMessage("La edad corregida se encuentra dentro del período MINSAL indicado para esta categoría.", "ok");
-      if(correctionMonths>0 && evalDate>correctionEndDate) addMessage("Se superó el período MINSAL de corrección para esta categoría: la evaluación debe considerar edad cronológica.", "ok");
-    } else {
-      card("Edad postmenstrual","No aplica");
-      card("Edad corregida","No aplica");
+  function readInput(){
+    return {sex:$("sex").value,dob:$("dob").value,evalDate:$("evalDate").value,condition:$("condition").value,gw:num("gaWeeks"),gd:num("gaDays"),bw:num("birthWeight"),weight:num("weight"),height:num("height"),hc:num("hc"),position:$("position").value,oedema:$("oedema").value};
+  }
+  function check(i){
+    const errors=[],d=G.date(i.dob),ev=G.date(i.evalDate);
+    if(!["M","F"].includes(i.sex))errors.push("Selecciona el sexo de referencia.");
+    if(!d||!ev)errors.push("Ingresa ambas fechas válidas.");
+    else{if(+ev<+d)errors.push("La evaluación no puede ser anterior al nacimiento.");if(i.evalDate>today())errors.push("La fecha de evaluación no puede ser futura.");}
+    if(!["term","preterm","unknown"].includes(i.condition))errors.push("Selecciona la condición de nacimiento.");
+    function rng(v,a,b,label,integral=false){if(v!==null&&(!Number.isFinite(v)||v<a||v>b||(integral&&!Number.isInteger(v))))errors.push(label+" fuera del rango de digitación ("+a+"–"+b+").");}
+    rng(i.gw,20,45,"Semanas gestacionales",true);rng(i.gd,0,6,"Días gestacionales",true);rng(i.bw,100,8000,"Peso al nacer en gramos",true);rng(i.weight,100,60000,"Peso actual en gramos",true);rng(i.height,20,150,"Longitud/talla");rng(i.hc,10,80,"Perímetro cefálico");
+    for(const field of form.querySelectorAll("input[type=number]"))if(field.validity.badInput||field.validity.stepMismatch)errors.push("Verifica el formato y la precisión de "+field.closest("label").firstChild.textContent.trim()+".");
+    if(i.condition==="preterm"){
+      if(i.gw===null||i.gd===null||i.bw===null)errors.push("Para prematuridad, ingresa edad gestacional completa y peso de nacimiento.");
+      if(i.gw!==null&&i.gw>=37)errors.push("La edad gestacional no coincide con la condición de pretérmino (<37 semanas).");
     }
-    if(weight!==null && height!==null && position){
-      const expected = position==="recumbent" ? "longitud acostado/a" : "talla de pie";
-      addMessage(`Medición registrada como ${expected}. La coherencia entre posición y edad/estatura se verificará en la siguiente etapa.`, "ok");
+    if(i.condition==="term"&&i.gw!==null&&i.gw<37)errors.push("La edad gestacional es menor de 37 semanas: verifica la condición de nacimiento.");
+    if((i.gw===null)!==(i.gd===null))errors.push("Completa semanas y días gestacionales conjuntamente.");
+    if(i.height!==null&&!["recumbent","standing"].includes(i.position))errors.push("Selecciona la posición en que se midió la longitud/talla.");
+    if(i.height===null&&i.position)errors.push("Ingresa longitud/talla o elimina la posición de medición.");
+    if(i.weight===null&&i.height===null&&i.hc===null)errors.push("Ingresa al menos una medición antropométrica.");
+    if(!["no","yes","unknown"].includes(i.oedema))errors.push("Indica si hay edema bilateral con fóvea o si no fue evaluado.");
+    return {errors,d,ev};
+  }
+  form.addEventListener("input",()=>{if(state)clearOutput();});
+  form.addEventListener("submit",event=>{
+    event.preventDefault();clearOutput();
+    if(!tables){msg("No están disponibles las tablas de referencia. Recarga con internet para completar la primera instalación.","error");$("results").classList.remove("hidden");return;}
+    const input=readInput(),{errors,d,ev}=check(input);
+    $("results").classList.remove("hidden");
+    if(errors.length){errors.forEach(e=>msg(e,"error"));$("results").scrollIntoView({block:"start"});return;}
+    const ages=G.ageDetails(d,ev,input.condition,input.gw,input.gd,input.bw);
+    card("Edad cronológica",ages.chronoLabel+" · "+ages.chrono+" días");
+    card("Edad de referencia",ages.blocked?"No aplicable":ages.effectiveLabel+" · "+ages.mode);
+    if(ages.pma!==undefined){card("Edad postmenstrual",G.ageLabel(ages.pma));card("Edad corregida",ages.correctedLabel);card("Semanas de prematuridad",G.ageLabel(ages.missing));card("Categoría perinatal",ages.category);card("FPP estimada",ages.due);}
+    for(const n of ages.notes)msg(n);
+    if(ages.blocked)msg(ages.blocked,"warn");
+    const evaluation=G.evaluate(tables,input,ages),charts=[];
+    const summary=$("summary");summary.textContent="Calificación orientativa: "+evaluation.summary;summary.classList.remove("hidden");
+    if(evaluation.items.length){
+      $("clinical").classList.remove("hidden");
+      for(const r of evaluation.items){
+        addIndicator(r);
+        if(r.z!==null){
+          const wrapper=el("article","chart-card");wrapper.append(el("h3","",r.label+" · "+r.short));const canvas=GrowthCharts.draw(tables,input.sex,r);wrapper.append(canvas,el("p","","OMS 2006 · "+(input.sex==="F"?"Femenino":"Masculino")+" · edad "+ages.effective+" días ("+ages.mode+") · Z "+fmt(r.z)+(r.flag?" · medición por verificar":"")));$("charts").append(wrapper);charts.push({canvas,row:r});
+        }
+      }
+      if(charts.length===0)$("charts").append(el("p","helper","No hay mediciones válidas para graficar."));
+      const ul=el("ul");for(const n of evaluation.notes)ul.append(el("li","",n));$("clinicalNotes").append(ul);
     }
-    results.classList.remove("hidden");
-    results.scrollIntoView({behavior:"smooth",block:"start"});
+    state={input,ages,evaluation,charts};$("pdfBtn").disabled=false;$("results").scrollIntoView({block:"start"});
   });
-
-  $("clearBtn").addEventListener("click",()=>{form.reset();$("gaDays").value="0";clearOutput();$("dob").value="";$("evalDate").value="";});
-  window.addEventListener("pagehide",()=>{form.reset();});
-  if("serviceWorker" in navigator && location.protocol!=="file:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
-  window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;$("installBtn").classList.remove("hidden");});
-  $("installBtn").addEventListener("click",async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$("installBtn").classList.add("hidden");});
+  $("pdfBtn").addEventListener("click",()=>{if(!state)return;try{GrowthReport.download(state,$("observations").value);$("pdfStatus").textContent="Se solicitó la descarga del informe. Comprueba la carpeta Descargas de tu dispositivo.";}catch(e){$("pdfStatus").textContent="No se pudo generar el PDF. Vuelve a intentar.";}});
+  $("clearBtn").addEventListener("click",()=>reset(true));
+  window.addEventListener("pagehide",()=>reset(false));
+  window.addEventListener("pageshow",e=>{if(e.persisted)reset(true);});
+  G.loadTables().then(t=>{tables=t;setStatus("dataStatus","Tablas OMS disponibles","good");$("calculate").disabled=false;}).catch(()=>{setStatus("dataStatus","Tablas OMS no disponibles · recargar con internet","bad");});
+  function installed(){return matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;}
+  function updateInstall(){if(installed())$("installBtn").classList.add("hidden");}
+  updateInstall();
+  window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;$("installHelp").classList.add("hidden");});
+  window.addEventListener("appinstalled",()=>{$("installBtn").classList.add("hidden");$("installHelp").classList.add("hidden");deferredInstall=null;});
+  $("installBtn").addEventListener("click",async()=>{
+    if(deferredInstall){const prompt=deferredInstall;deferredInstall=null;await prompt.prompt();await prompt.userChoice;}
+    else{const info=$("installHelp");info.classList.remove("hidden");info.textContent="En Android abre esta página directamente en Chrome por HTTPS, espera que aparezca 'Disponible sin conexión' y entra al menú ⋮ → Instalar aplicación. Si solo aparece 'Crear acceso directo', actualiza Chrome, recarga la página y vuelve a comprobar. El navegador decide cuándo ofrecer la instalación. Si abriste el ZIP como archivo local, debes publicarlo antes.";}
+  });
+  if("serviceWorker" in navigator&&window.isSecureContext){
+    navigator.serviceWorker.register("./sw.js",{scope:"./"}).then(async()=>{await navigator.serviceWorker.ready;if(navigator.serviceWorker.controller)setStatus("offlineStatus","Disponible sin conexión","good");else setStatus("offlineStatus","Último paso: recargar para activar","");}).catch(()=>setStatus("offlineStatus","Offline no disponible · revisar instalación","bad"));
+    navigator.serviceWorker.addEventListener("controllerchange",()=>setStatus("offlineStatus","Disponible sin conexión","good"));
+  }else setStatus("offlineStatus","Offline requiere HTTPS o localhost","bad");
 })();

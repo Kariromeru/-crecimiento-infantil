@@ -1,78 +1,76 @@
 <!doctype html>
-<html lang="es">
+<html lang="es-CL">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#8E485F">
-  <meta name="description" content="Herramienta local de apoyo para la evaluación del crecimiento infantil.">
-  <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css">
-  <title>Crecimiento Infantil | Matrona Karina Romero</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#8E485F"><meta name="description" content="Calculadora local de crecimiento infantil">
+<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" type="image/png" href="./assets/icon-192.png"><link rel="apple-touch-icon" href="./assets/icon-192.png"><link rel="stylesheet" href="./styles.css">
+<title>Crecimiento Infantil | Matrona Karina Romero</title>
 </head>
 <body>
 <header class="topbar">
-  <div class="brand-mark" aria-hidden="true">♡</div>
-  <div><p class="eyebrow">MATrona · SALUD INFANTIL</p><h1>Crecimiento Infantil</h1><p class="byline">Matrona Karina Romero</p></div>
-  <button id="installBtn" class="install hidden" type="button">Instalar</button>
+  <img class="brand-mark" src="./assets/icon-192.png" alt="">
+  <div class="brand"><h1>Crecimiento Infantil</h1><p class="byline">Matrona Karina Romero</p></div>
+  <button id="installBtn" class="install" type="button">Instalar app</button>
 </header>
 <main>
   <section class="intro">
     <p class="tagline">Acompañando el crecimiento con ciencia y cuidado.</p>
-    <p>Evaluación antropométrica desde el nacimiento hasta los 5 años.</p>
-    <div class="notice"><strong>Versión de desarrollo · Etapa 1</strong><br>Esta versión permite ingresar y validar antecedentes y calcular edades. Los puntajes Z, percentiles y clasificaciones clínicas todavía no están habilitados.</div>
+    <p>Evaluación antropométrica de 0 a menos de 60 meses.</p>
+    <div class="status-row"><span id="dataStatus" class="status">Cargando tablas OMS…</span><span id="offlineStatus" class="status">Preparando modo offline…</span></div>
+    <div id="installHelp" class="notice hidden" role="status"></div>
+    <div class="notice warning"><strong>Versión de desarrollo · Validación clínica pendiente</strong><p>Resultados de referencia para revisión y pruebas. No utilizar para decisiones asistenciales ni como diagnóstico integrado hasta completar la validación independiente.</p></div>
   </section>
-
-  <form id="assessment" novalidate>
-    <section class="panel">
-      <div class="section-heading"><span>01</span><div><h2>Identificación mínima</h2><p>Sin nombre, RUT ni datos identificatorios.</p></div></div>
+  <form id="assessment" autocomplete="off" novalidate>
+    <section class="panel"><div class="section-heading"><div><h2>Identificación mínima</h2><p>Sin nombre, RUT ni otros datos identificatorios obligatorios.</p></div></div>
       <div class="grid">
-        <label>Sexo de referencia para las curvas
-          <select id="sex" required><option value="">Seleccionar</option><option value="F">Femenino</option><option value="M">Masculino</option></select>
-        </label>
+        <label>Sexo de referencia<select id="sex" required><option value="">Seleccionar</option><option value="F">Femenino</option><option value="M">Masculino</option></select></label>
         <label>Fecha de nacimiento<input id="dob" type="date" required></label>
         <label>Fecha de evaluación<input id="evalDate" type="date" required></label>
       </div>
     </section>
-
-    <section class="panel">
-      <div class="section-heading"><span>02</span><div><h2>Antecedentes perinatales</h2><p>Necesarios para determinar el manejo de prematuridad.</p></div></div>
+    <section class="panel"><div class="section-heading"><div><h2>Antecedentes perinatales</h2><p>Determinan si es necesario corregir la edad.</p></div></div>
       <div class="grid">
-        <label>Edad gestacional al nacer · semanas<input id="gaWeeks" type="number" min="20" max="42" step="1" inputmode="numeric" placeholder="Ej. 34"></label>
-        <label>Edad gestacional · días<input id="gaDays" type="number" min="0" max="6" step="1" inputmode="numeric" value="0"></label>
-        <label>Peso al nacer (gramos)<input id="birthWeight" type="number" min="300" max="6500" step="1" inputmode="numeric" placeholder="Ej. 2200"></label>
+        <label>Condición de nacimiento<select id="condition" required><option value="">Seleccionar</option><option value="term">De término</option><option value="preterm">Prematuro/a</option><option value="unknown">No confirmada</option></select></label>
+        <label>Edad gestacional · semanas<input id="gaWeeks" type="number" min="20" max="45" step="1" inputmode="numeric" placeholder="Ej. 34"></label>
+        <label>Edad gestacional · días<input id="gaDays" type="number" min="0" max="6" step="1" inputmode="numeric" placeholder="Ej. 2"></label>
+        <label>Peso al nacer (gramos)<input id="birthWeight" type="number" min="100" max="8000" step="1" inputmode="numeric" placeholder="Ej. 2200"></label>
       </div>
-      <p class="helper">La edad gestacional debe expresarse en semanas completas más días (0 a 6).</p>
+      <p class="helper">Para prematuros, completa semanas, días y peso al nacer. Si no alcanzan las 40 semanas postmenstruales, se detiene el cálculo OMS.</p>
     </section>
-
-    <section class="panel">
-      <div class="section-heading"><span>03</span><div><h2>Antropometría actual</h2><p>Ingresa las mediciones con sus unidades indicadas.</p></div></div>
+    <section class="panel"><div class="section-heading"><div><h2>Antropometría actual</h2><p>Registra solo mediciones disponibles y verificadas.</p></div></div>
       <div class="grid">
-        <label>Peso actual (gramos)<input id="weight" type="number" min="300" max="40000" step="1" inputmode="decimal" placeholder="Ej. 8500"></label>
-        <label>Longitud o talla (cm)<input id="height" type="number" min="30" max="130" step="0.1" inputmode="decimal" placeholder="Ej. 72.5"></label>
-        <label>Perímetro cefálico (cm)<input id="hc" type="number" min="20" max="65" step="0.1" inputmode="decimal" placeholder="Ej. 44.2"></label>
-        <label>Posición de medición
-          <select id="position"><option value="">Seleccionar</option><option value="recumbent">Acostado/a · longitud</option><option value="standing">De pie · talla</option></select>
-        </label>
+        <label>Peso actual (gramos)<input id="weight" type="number" min="100" max="60000" step="1" inputmode="decimal" placeholder="Ej. 8500"></label>
+        <label>Longitud o talla (cm)<input id="height" type="number" min="20" max="150" step="0.1" inputmode="decimal" placeholder="Ej. 72.5"></label>
+        <label>Perímetro cefálico (cm)<input id="hc" type="number" min="10" max="80" step="0.1" inputmode="decimal" placeholder="Ej. 44.2"></label>
+        <label>Posición de medición<select id="position"><option value="">Seleccionar</option><option value="recumbent">Acostado/a · longitud</option><option value="standing">De pie · talla</option></select></label>
+        <label>Edema bilateral con fóvea<select id="oedema" required><option value="">Seleccionar</option><option value="no">No</option><option value="yes">Sí</option><option value="unknown">No evaluado / no confirmado</option></select></label>
       </div>
-      <p class="helper">Los rangos son controles preliminares de digitación, no límites diagnósticos.</p>
+      <p class="helper">Los límites de ingreso solo detectan errores de digitación; no son criterios diagnósticos. Los indicadores de peso se bloquean si el edema no se descarta.</p>
     </section>
-    <div class="actions">
-      <button class="primary" type="submit">Validar datos y calcular edades</button>
-      <button class="secondary" id="clearBtn" type="button">Limpiar evaluación</button>
-    </div>
+    <div class="actions"><button id="calculate" class="primary" type="submit" disabled>Calcular evaluación</button><button class="secondary" id="clearBtn" type="button">Limpiar evaluación</button></div>
   </form>
-
-  <section id="results" class="panel results hidden" aria-live="polite">
-    <div class="section-heading"><span>✓</span><div><h2>Resumen de evaluación</h2><p>Resultados temporales; no se guardan.</p></div></div>
-    <div id="messages"></div>
-    <div id="ageResults" class="age-grid"></div>
-    <div id="clinicalStatus" class="notice warning">Los indicadores OMS y las clasificaciones MINSAL estarán disponibles después de integrar y verificar las tablas oficiales y el algoritmo.</div>
+  <section id="results" class="hidden" aria-live="polite">
+    <div class="panel"><div class="section-heading"><div><h2>Resumen de evaluación</h2><p>Los resultados se mantienen solo en memoria.</p></div></div>
+      <div id="messages"></div><div id="ageResults" class="age-grid"></div>
+      <div id="summary" class="notice hidden"></div>
+    </div>
+    <section id="clinical" class="hidden">
+      <div class="panel"><h2>Indicadores antropométricos</h2><p class="helper">Z y percentiles derivados del estándar OMS 2006. Interpretación orientativa con MINSAL 2021.</p><div id="indicatorResults" class="indicator-grid"></div><div id="clinicalNotes" class="helper"></div></div>
+      <div class="panel"><h2>Curvas de crecimiento</h2><p class="helper">Líneas de puntajes Z; el punto muestra la medición de esta evaluación.</p><div id="charts" class="chart-grid"></div></div>
+    </section>
+    <section class="panel"><h2>Informe de revisión</h2><p class="helper">Será descargado únicamente cuando lo solicites. El archivo queda bajo tu control y no se envía a ningún servidor.</p>
+      <label>Observaciones profesionales (opcional)<textarea id="observations" maxlength="1200" rows="4" placeholder="No incluir identificadores personales."></textarea></label>
+      <div class="actions"><button class="primary" id="pdfBtn" type="button" disabled>Descargar PDF</button></div><p class="helper" id="pdfStatus" role="status"></p>
+    </section>
   </section>
-  <footer>
-    <p><strong>Privacidad:</strong> los datos se procesan en memoria en este dispositivo. Esta versión no utiliza cuentas, cookies, almacenamiento local ni bases de datos. El almacenamiento temporal de archivos estáticos para uso offline no contiene datos clínicos.</p>
-    <p>Herramienta de apoyo en desarrollo. No sustituye el juicio clínico ni debe utilizarse para decisiones asistenciales hasta completar la validación.</p>
-  </footer>
+  <details class="panel sources"><summary>Referencias, alcance y privacidad</summary>
+    <p>OMS 2006: tablas LMS oficiales del repositorio <a href="https://github.com/WorldHealthOrganization/anthro" target="_blank" rel="noopener noreferrer">WHO anthro</a>. MINSAL: Norma Técnica de Supervisión de Salud Integral 0–9 años, 2021, tablas II-30 a II-35 y III-12. Consulta <a href="./docs/REFERENCIAS.md" target="_blank" rel="noopener">la documentación del proyecto</a>.</p>
+    <p>No se han incorporado las curvas intrauterinas nacionales Alarcón–Pittaluga, ni referencias Fenton o INTERGROWTH-21st. No se calcula fuera del rango de las tablas disponibles.</p>
+    <p>Sin cuentas, cookies, datos persistentes, analítica ni base de datos. El caché contiene solo archivos estáticos. Los campos y resultados se limpian al salir cuando el navegador lo permite; los archivos PDF guardados permanecen bajo tu control.</p>
+  </details>
+  <footer>Crecimiento Infantil · Matrona Karina Romero · versión 0.2 de desarrollo</footer>
 </main>
-<script src="./app.js"></script>
-</body></html>
+<script src="./engine.js" defer></script><script src="./charts.js" defer></script><script src="./report.js" defer></script><script src="./app.js" defer></script>
+</body>
+</html>
