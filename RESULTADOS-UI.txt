@@ -3,4 +3,5 @@ PASS pestañas conservan evaluación y permiten solicitar PDF
 PASS modificar datos invalida resultados anteriores
 PASS limpiar y validar errores
 PASS edad corregida única y FPP dd/mm/aaaa, resumen prematuridad
+PASS flujo prematuro nacional: tres gráficos y resumen familiar
 PASS limpiar al salir

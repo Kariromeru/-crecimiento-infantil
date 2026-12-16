@@ -35,5 +35,6 @@ require("./app.js");
  fill({...base,dob:"2026-01-01",evalDate:"2026-06-01",gaWeeks:33,birthWeight:1750,weight:5800,height:59,hc:39});submit();
  const cards=$("ageResults").children.map(c=>c.children.map(n=>n.textContent));assert.equal(cards.filter(c=>c[0]==="Edad corregida").length,1);assert.equal(cards.find(c=>c[0]==="Fecha probable de parto")[1],"19/02/2026");assert($("familyCorrection").textContent.length>0);
  console.log("PASS edad corregida única y FPP dd/mm/aaaa, resumen prematuridad");
+ fill({...base,dob:"2026-01-01",evalDate:"2026-02-01",gaWeeks:33,birthWeight:1750,weight:2350,height:45,hc:32});submit();assert.equal(selected(),"results");assert.equal($("indicatorResults").children.length,3);assert($("indicatorResults").children.every(pair=>pair.children[1].children.some(c=>c.tag==="canvas")));$("tab-family").fire("click");assert.equal($("familyItems").children.length,3);console.log("PASS flujo prematuro nacional: tres gráficos y resumen familiar");
  win.fire("pagehide");assert.equal($("dob").value,"");assert(!show("results"));assert(show("familyEmpty"));console.log("PASS limpiar al salir");
 })().catch(e=>{console.error(e);process.exitCode=1});

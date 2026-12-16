@@ -1,4 +1,4 @@
-# Referencias clínicas y algoritmos — versión de desarrollo 0.3.0
+# Referencias clínicas y algoritmos — edición 0.5.0
 **NO VALIDADA CLÍNICAMENTE.** No usar para decisiones asistenciales ni entrega clínica a familias hasta revisión independiente. No es una aplicación de la OMS ni del Ministerio de Salud.
 
 ## 1. Tablas oficiales OMS 2006
@@ -39,7 +39,7 @@ EG al nacer en semanas completas y días; FPP = nacimiento + (280 − EG en día
 - 32–33+6 semanas y >1500 g: 12 meses corregidos.
 - 34–36+6 semanas y >=1500 g: 6 meses corregidos.
 - 32–33+6 y exactamente 1500 g: caso no resuelto explícitamente por la tabla; no se automatiza.
-- Antes de 40 semanas postmenstruales se bloquean los Z OMS; las curvas Alarcón–Pittaluga no se han integrado por falta de datos numéricos oficiales verificables. Fenton e INTERGROWTH-21st no se adoptan como sustitutos.
+- Antes de 40 semanas postmenstruales se bloquean los Z OMS y se utilizan las curvas nacionales Alarcón–Pittaluga (desde 24 semanas completas). Fenton e INTERGROWTH-21st no se adoptan como sustitutos.
 - No se intenta evaluar niños con requisitos particulares de referencia (por ejemplo, enfermedades específicas); revisión profesional necesaria.
 
 ## 4. Alcance y limitaciones
@@ -53,3 +53,14 @@ El paquete WHO anthro de referencia calcula para edades menores de 60 meses; est
 - Condición de nacimiento por edad gestacional: prematuro <37 semanas completas; término desde 37 a <42; postérmino desde 42 completas. Fuente OMS ICD 11 Reference Guide, sección 2.25.4.3: https://icdcdn.who.int/icd11referenceguide/en-2025-01/refguide.pdf ; OMS prematuridad: https://www.who.int/news-room/fact-sheets/detail/preterm-birth/
 - Se eliminó el selector de edema por solicitud de la usuaria. En el resultado y PDF se conserva la limitación de que la aplicación no lo evalúa; los resultados dependientes del peso requieren verificar ausencia de edema/retención de líquidos.
 - MINSAL y OMS se comparan con el Z mostrado, redondeado a dos decimales. Verificar el criterio de redondeo en la validación independiente.
+
+
+## 5. Referencia nacional Alarcón–Pittaluga
+Milad M, Novoa JM, Fabres J, Samamé MM, Aspillaga C. Recomendación sobre curvas de crecimiento intrauterino. Rev Chil Pediatr 2010;81(3):264–274.
+https://scielo.conicyt.cl/pdf/rcp/v81n3/art11.pdf
+Tablas 2–4, páginas 268–269. Valores numéricos de los percentiles de peso (P3, P10, P25, P50, P75, P90), longitud y PCe (P10, P50, P90), para 24–42 semanas completas. Las 228 celdas de percentiles del motor coinciden con la extracción de las tablas del PDF y se cotejaron visualmente con sus páginas; copia estructurada auditable AP-PERCENTILES-2010.json. Datos agrupados de ambos sexos, no curvas específicas por sexo.
+MINSAL 2021, capítulo II p.129, anexo 12 y capítulo III pp.145–146 y p.171: usar curvas nacionales para prematuros antes de 40 semanas postmenstruales; clasificación de adecuación al nacimiento por peso/EG: PEG <P10, AEG P10–P90 inclusive, GEG >P90.
+https://www.minsal.cl/wp-content/uploads/2021/12/Capi%CC%81tulo-4-Web.pdf#page=60
+https://www.minsal.cl/wp-content/uploads/2021/12/Cap%C3%ADtulo-3-Web.pdf#page=145
+La implementación usa la semana postmenstrual completa, por coherencia con la interpretación semanal descrita por MINSAL. Las tablas solo tienen semanas completas: no se interpola entre edades ni percentiles, no se extrapola ni se calcula Z a partir de media y DE. Si la medición coincide con un percentil tabulado se muestra ese percentil, en otro caso el intervalo o extremo. El trazado une los valores publicados; el punto se posiciona en la semana completa utilizada, no en días fraccionarios. La zona sombreada 40–42 muestra el extremo de la referencia, no indica que deba usarse AP en el seguimiento postnatal desde 40 semanas. En evaluaciones con PMA <24 semanas se bloquea AP. A partir de 40+0 se cambia al estándar OMS si el período de corrección es resoluble. La adecuación de peso de nacimiento es independiente del peso actual y solo se calcula si EG de nacimiento y peso están disponibles en las tablas. No se interpreta PEG/AEG/GEG como estado nutricional actual.
+El seguimiento de una medición actual requiere valorar evolución, circunstancias clínicas y revisar el peso si hay edema. Alarcón–Pittaluga tiene muestra reducida para perímetro cefálico a edades muy tempranas. No se calcula P/T, IMC/E ni clasificación OMS antes de las 40 semanas postmenstruales; la tabla 5 (índice ponderal) no se usa para los indicadores solicitados.

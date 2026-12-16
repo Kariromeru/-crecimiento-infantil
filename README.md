@@ -1,4 +1,4 @@
-# Crecimiento Infantil | Matrona Karina Romero — 0.4.0 de desarrollo
+# Crecimiento Infantil | Matrona Karina Romero — 0.5.0
 Herramienta de apoyo antropométrico infantil en HTML, CSS y JavaScript, sin dependencias externas. **No validada clínicamente.**
 
 ## Publicar en tu repositorio actual (GitHub Pages)
@@ -6,7 +6,7 @@ Herramienta de apoyo antropométrico infantil en HTML, CSS y JavaScript, sin dep
 2. Abre https://github.com/Kariromeru/-crecimiento-infantil.
 3. En la rama main, haz Add file > Upload files. Arrastra el contenido de la carpeta (index.html, app.js, engine.js, charts.js, report.js, manifest.webmanifest, styles.css, sw.js, iconos PNG, seis tablas TXT, referencias y pruebas); no subas el ZIP ni una carpeta contenedora extra.
 4. Confirma Commit changes. Autoriza el reemplazo de los archivos existentes. Esta edición tiene TODOS los archivos en la raíz: no se necesita subir carpetas.
-5. En Settings > Pages verifica Deploy from a branch / main / root, si ya está configurado no es necesario cambiarlo. Espera que termine el despliegue. Abre https://kariromeru.github.io/-crecimiento-infantil/ y comprueba que aparezcan “Tablas OMS disponibles” y “Disponible sin conexión”.
+5. En Settings > Pages verifica Deploy from a branch / main / root, si ya está configurado no es necesario cambiarlo. Espera que termine el despliegue. Abre https://kariromeru.github.io/-crecimiento-infantil/ y comprueba que aparezcan “Referencias disponibles” y “Disponible sin conexión”.
 6. Si la versión anterior permanece en caché, recarga la página con conexión a internet. Si persiste, borra solo los datos del sitio en Chrome y abre nuevamente. La nueva versión elimina el caché anterior conocido.
 
 ## Instalar en Android
@@ -16,11 +16,11 @@ Herramienta de apoyo antropométrico infantil en HTML, CSS y JavaScript, sin dep
 4. Abre el icono desde la pantalla de inicio. Debe abrirse en modo independiente, sin barra de dirección. Prueba una evaluación ficticia, cierra, activa modo avión y abre de nuevo.
 5. Si no aparece Instalar aplicación, comprueba HTTPS, habilita almacenamiento de sitios y actualiza Chrome. Si el ZIP se abrió como archivo local (file://), no podrá instalarse: es necesario servir con HTTPS o localhost.
 
-## Uso para pruebas
-- Selecciona sexo, fechas y condición de nacimiento. Prematuridad requiere edad gestacional completa y peso al nacer.
+## Uso
+- Selecciona sexo y fechas. La condición de nacimiento se determina automáticamente. Prematuridad requiere edad gestacional completa y peso al nacer.
 - Registra mediciones y postura. Se permiten datos antropométricos parciales; confirma clínicamente ausencia de edema antes de interpretar indicadores dependientes del peso.
-- Calcula. Revisa alertas, edad utilizada, Z, percentiles, clasificación orientativa y curvas.
-- Opcional: añade observaciones sin datos identificatorios y pulsa Descargar PDF. Los documentos llevan aviso de versión no validada.
+- Calcula. Revisa alertas, edad utilizada, clasificación orientativa y curvas. Antes de 40 semanas postmenstruales, se muestran las curvas nacionales con bandas de percentiles; después, cuando corresponda, referencias OMS con Z y percentiles.
+- Opcional: añade observaciones sin datos identificatorios y pulsa Descargar PDF. Los documentos mantienen la advertencia clínica de que la validación independiente no se ha completado.
 - Limpiar evaluación elimina campos y resultados. Cerrar o abandonar la página limpia cuando el navegador informa la salida. No hay datos en localStorage, IndexedDB, cookies, URL ni servidores.
 - Los informes descargados permanecen en el dispositivo; su custodia y eliminación dependen de quien los guarda.
 
@@ -32,7 +32,7 @@ Pruebas de motor: `node test-engine.js`; verificaciones técnicas y clínicas pe
 Edita el código fuente y las reglas de engine.js solo con documentación normativa confirmada. Para actualizar archivos que se usan offline, cambia la versión CACHE de sw.js e incluye cualquier nuevo archivo estático en FILES. Conserva la ruta relativa en el manifest. Repite las pruebas y publica. Los cambios se instalarán tras el nuevo despliegue y la actualización del Service Worker.
 
 ## Proyecto y licencia
-Código fuente completo de la versión de desarrollo; tablas originales WHO anthro GPL-3. Ver LICENSE.md y REFERENCIAS.txt. No contiene tablas clínicas inventadas. Falta integración de curvas nacionales antes de 40 semanas, revisión completa de criterios clínicos y validación independiente contra OMS Anthro.
+Código fuente completo; tablas originales WHO anthro GPL-3. Ver LICENSE.md y REFERENCIAS.txt. No contiene tablas clínicas inventadas. Incluye las curvas nacionales Alarcón–Pittaluga 2010. Revisión clínica y contraste independiente contra OMS Anthro pendientes.
 
 ## Cambio v0.2.1
 Se aplanó la estructura para que GitHub Upload files cargue todos los recursos incluso cuando no admite arrastrar carpetas. Las tablas oficiales no se han modificado y los cálculos son idénticos. El Service Worker usa caché 0.2.1.
@@ -44,3 +44,6 @@ Condición al nacer automática desde edad gestacional, se eliminó el selector 
 Navegación de tres pestañas internas: Datos, Resultados y curvas, Resumen para la familia. La fecha probable de parto se presenta dd/mm/aaaa. El PDF incluye una sección de explicación familiar como borrador. Al editar datos los resultados anteriores se limpian, para evitar mezclar evaluaciones.
 
 Prueba adicional de interacción simulada: `node test-ui.js`. Para verificar el diseño real y la instalación en Android, ejecutar también las pruebas de navegador y comprobar en tablet.
+
+## Cambio v0.5.0
+Curvas Alarcón–Pittaluga antes de 40 semanas postmenstruales desde 24 semanas completas, con tramos de percentiles publicados; sin inventar Z. Clasificación de adecuación de peso al nacer según tabla III-10 MINSAL. Se conserva el cambio a OMS, las pestañas, PDF, borrado y modo offline. La interfaz utiliza denominaciones clínicas y una advertencia esencial sobre validación independiente.

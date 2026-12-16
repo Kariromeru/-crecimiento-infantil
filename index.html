@@ -17,9 +17,9 @@
   <section class="intro">
     <p class="tagline">Acompañando el crecimiento con ciencia y cuidado.</p>
     <p>Evaluación antropométrica de 0 a menos de 60 meses.</p>
-    <div class="status-row"><span id="dataStatus" class="status">Cargando tablas OMS…</span><span id="offlineStatus" class="status">Preparando modo offline…</span></div>
+    <div class="status-row"><span id="dataStatus" class="status">Cargando referencias…</span><span id="offlineStatus" class="status">Preparando modo offline…</span></div>
     <div id="installHelp" class="notice hidden" role="status"></div>
-    <div class="notice warning"><strong>Versión de desarrollo · Validación clínica pendiente</strong><p>Resultados de referencia para revisión y pruebas. No utilizar para decisiones asistenciales ni como diagnóstico integrado hasta completar la validación independiente.</p></div>
+    <div class="notice warning"><strong>Apoyo a la evaluación antropométrica</strong><p>Interpretación profesional indispensable. La validación clínica independiente de esta herramienta no está completada; no utilizar para decisiones asistenciales.</p></div>
   </section>
   <nav class="app-tabs" role="tablist" aria-label="Secciones de la evaluación">
     <button type="button" id="tab-input" role="tab" aria-controls="pane-input" aria-selected="true">Datos</button>
@@ -44,7 +44,7 @@
         <label>Peso al nacer (gramos)<input id="birthWeight" type="number" min="100" max="8000" step="1" inputmode="numeric" placeholder="Ej. 2200"></label>
       </div>
       <div class="auto-condition" aria-live="polite"><span>Condición de nacimiento calculada</span><strong id="conditionStatus">Pendiente: ingresa semanas y días gestacionales</strong></div>
-      <p class="helper">Ingresa la edad gestacional completa. Para prematuros también se necesita peso al nacer. Antes de 40 semanas postmenstruales no se aplican las curvas OMS.</p>
+      <p class="helper">Ingresa la edad gestacional completa. Para prematuros también se necesita peso al nacer. Antes de 40 semanas postmenstruales se utilizan las curvas nacionales si la edad está dentro de su rango.</p>
     </section>
     <section class="panel"><div class="section-heading"><div><h2>Antropometría actual</h2><p>Registra solo mediciones disponibles y verificadas.</p></div></div>
       <div class="grid">
@@ -69,10 +69,10 @@
       <div id="summary" class="notice hidden"></div>
     </div>
     <section id="clinical" class="hidden">
-      <div class="panel results-panel"><h2>Indicadores y curvas de crecimiento</h2><p class="helper">Cada indicador incluye su curva de referencia OMS 2006. El punto corresponde a la medición de hoy. Clasificación MINSAL principal y comparación OMS.</p><div id="indicatorResults" class="indicator-grid paired-grid"></div><div id="clinicalNotes" class="helper"></div></div>
+      <div class="panel results-panel"><h2>Indicadores y curvas de crecimiento</h2><p class="helper">Cada indicador incluye su curva de referencia. El punto corresponde a la medición actual. Se aplica la referencia nacional en prematuros antes de 40 semanas y la OMS cuando corresponde.</p><div id="indicatorResults" class="indicator-grid paired-grid"></div><div id="clinicalNotes" class="helper"></div></div>
     </section>
     <div class="actions result-actions"><button class="secondary" type="button" id="editInput">Volver a los datos</button><button class="primary" type="button" id="goFamily">Ver resumen para la familia</button></div>
-    <section class="panel"><h2>Informe de revisión</h2><p class="helper">Será descargado únicamente cuando lo solicites. El archivo queda bajo tu control y no se envía a ningún servidor.</p>
+    <section class="panel"><h2>Informe antropométrico</h2><p class="helper">Será descargado únicamente cuando lo solicites. El archivo queda bajo tu control y no se envía a ningún servidor.</p>
       <label>Observaciones profesionales (opcional)<textarea id="observations" maxlength="1200" rows="4" placeholder="No incluir identificadores personales."></textarea></label>
       <div class="actions"><button class="primary" id="pdfBtn" type="button" disabled>Descargar PDF</button></div><p class="helper" id="pdfStatus" role="status"></p>
     </section>
@@ -94,10 +94,10 @@
   </section>
   <details class="panel sources"><summary>Referencias, alcance y privacidad</summary>
     <p>OMS 2006: tablas LMS oficiales del repositorio <a href="https://github.com/WorldHealthOrganization/anthro" target="_blank" rel="noopener noreferrer">WHO anthro</a>. MINSAL: Norma Técnica de Supervisión de Salud Integral 0–9 años, 2021, tablas II-30 a II-35 y III-12. Consulta <a href="./REFERENCIAS.txt" target="_blank" rel="noopener">la documentación del proyecto</a>.</p>
-    <p>No se han incorporado las curvas intrauterinas nacionales Alarcón–Pittaluga, ni referencias Fenton o INTERGROWTH-21st. No se calcula fuera del rango de las tablas disponibles.</p>
+    <p>Referencia nacional <a href="https://scielo.conicyt.cl/pdf/rcp/v81n3/art11.pdf" target="_blank" rel="noopener">Alarcón–Pittaluga (SOCHIPE 2010)</a>, tablas 2–4, MINSAL 2021 anexo 12. Tramos por semanas completas; no se estiman Z ni percentiles no publicados. No se extrapolan referencias.</p>
     <p>Sin cuentas, cookies, datos persistentes, analítica ni base de datos. El caché contiene solo archivos estáticos. Los campos y resultados se limpian al salir cuando el navegador lo permite; los archivos PDF guardados permanecen bajo tu control.</p>
   </details>
-  <footer>Crecimiento Infantil · Matrona Karina Romero · versión 0.4.0 de desarrollo</footer>
+  <footer>Crecimiento Infantil · Matrona Karina Romero</footer>
 </main>
 <script src="./engine.js" defer></script><script src="./charts.js" defer></script><script src="./report.js" defer></script><script src="./app.js" defer></script>
 </body>

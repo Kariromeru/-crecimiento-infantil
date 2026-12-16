@@ -51,9 +51,17 @@
   const fmt=(v,d=2)=>v===null||v===undefined?"—":Number(v).toLocaleString("es-CL",{minimumFractionDigits:d,maximumFractionDigits:d});
   const pct=p=>p==null?"—":p<.1?"<0,1":p>99.9?">99,9":fmt(p,1);
   function addIndicator(r){
-    const block=el("article","indicator"+((r.flag||r.z===null)?" warning":""));
-    block.append(el("h3","",r.short+" · "+r.label),el("p","observed","Valor utilizado: "+fmt(r.y,r.unit==="cm"?1:2)+" "+r.unit));
+    const block=el("article","indicator"+((r.flag||(r.reference==="AP"?(!r.available||r.zone!=="middle"):r.z===null))?" warning":""));
+    block.append(el("h3","",r.short+" · "+r.label),el("p","observed","Valor utilizado: "+fmt(r.y,r.unit==="g"?0:r.unit==="cm"?1:2)+" "+r.unit));
     const metrics=el("div","metrics");
+    if(r.reference==="AP"){
+      for(const [label,v] of [["Tramo percentil",r.percentileLabel],["Semana de referencia",String(r.x)]]){const m=el("div","metric");m.append(el("strong","",v),el("span","",label));metrics.append(m);}
+      const main=el("div","classification minsal-primary");main.append(el("span","criteria-label","MINSAL · referencia nacional"),el("strong","",r.minsal));
+      block.append(metrics,main);
+      if(r.reason)block.append(el("p","",r.reason));
+      block.append(el("p","","Alarcón–Pittaluga · percentiles publicados; sin Z."));
+      return block;
+    }
     for(const [label,v] of [["Puntaje Z",fmt(r.z)],["Percentil derivado",pct(r.percentile)]]){const m=el("div","metric");m.append(el("strong","",v),el("span","",label));metrics.append(m);}
     const comparison=el("div","comparison");
     const main=el("div","classification minsal-primary");main.append(el("span","criteria-label","MINSAL · criterio principal"),el("strong","",r.minsal));
@@ -94,22 +102,23 @@
     const ages=G.ageDetails(d,ev,input.condition,input.gw,input.gd,input.bw);
     card("Edad cronológica",ages.chronoLabel+" · "+ages.chrono+" días");
     card("Condición de nacimiento",G.birthCondition(input.gw,input.gd).label);
-    card("Edad utilizada en curvas",ages.blocked?"No aplicable":ages.mode==="corregida"?"Corregida · MINSAL":"Cronológica");
+    card("Edad utilizada en curvas",ages.blocked?"No aplicable":ages.mode==="postmenstrual"?"Postmenstrual · Alarcón–Pittaluga":ages.mode==="corregida"?"Corregida · MINSAL":"Cronológica");
     if(ages.pma!==undefined){card("Edad postmenstrual",G.ageLabel(ages.pma));card("Edad corregida",ages.correctedLabel);card("Semanas de prematuridad",G.ageLabel(ages.missing));card("Categoría perinatal",ages.category);card("Fecha probable de parto",G.formatDateCL(ages.due));}
+    const birth=G.birthAdequacy(input.gw,input.bw);if(birth)card("Adecuación peso al nacer",birth.label+" · "+birth.band);
     for(const n of ages.notes)msg(n);
     if(ages.blocked)msg(ages.blocked,"warn");
     const evaluation=G.evaluate(tables,input,ages),charts=[];
-    const summary=$("summary");summary.textContent="Calificación orientativa MINSAL: "+evaluation.summary;summary.classList.remove("hidden");
+    const summary=$("summary");summary.textContent=(evaluation.reference==="AP"?"Crecimiento postmenstrual: ":"Calificación orientativa MINSAL: ")+evaluation.summary;summary.classList.remove("hidden");
     if(evaluation.items.length){
       $("clinical").classList.remove("hidden");
       for(const r of evaluation.items){
         const pair=el("article","result-pair");
         pair.append(addIndicator(r));
-        if(r.z!==null){
+        if(r.reference==="AP"?r.available:r.z!==null){
           const wrapper=el("div","chart-card");
           wrapper.append(el("h3","","Curva de crecimiento · "+r.short));
           const canvas=GrowthCharts.draw(tables,input.sex,r);
-          wrapper.append(canvas,el("p","","OMS 2006 · "+(input.sex==="F"?"Femenino":"Masculino")+" · edad "+ages.effective+" días ("+ages.mode+") · Z "+fmt(r.z)+(r.flag?" · medición por verificar":"")));
+          wrapper.append(canvas,el("p","",r.reference==="AP"?"Alarcón–Pittaluga · semana postmenstrual completa "+r.x+" · "+r.percentileLabel:"OMS 2006 · "+(input.sex==="F"?"Femenino":"Masculino")+" · edad "+ages.effective+" días ("+ages.mode+") · Z "+fmt(r.z)+(r.flag?" · medición por verificar":"")));
           pair.append(wrapper);charts.push({canvas,row:r});
         }else pair.append(el("div","chart-card chart-unavailable","Curva no disponible para esta medición. Verifica los datos ingresados."));
         $("indicatorResults").append(pair);
@@ -142,7 +151,7 @@
   $("clearBtn").addEventListener("click",()=>reset(true));
   window.addEventListener("pagehide",()=>reset(false));
   window.addEventListener("pageshow",e=>{if(e.persisted)reset(true);});
-  G.loadTables().then(t=>{tables=t;setStatus("dataStatus","Tablas OMS disponibles","good");$("calculate").disabled=false;}).catch(()=>{setStatus("dataStatus","Tablas OMS no disponibles · recargar con internet","bad");});
+  G.loadTables().then(t=>{tables=t;setStatus("dataStatus","Referencias disponibles","good");$("calculate").disabled=false;}).catch(()=>{setStatus("dataStatus","Referencias no disponibles · recargar con internet","bad");});
   function installed(){return matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;}
   function updateInstall(){if(installed())$("installBtn").classList.add("hidden");}
   updateInstall();

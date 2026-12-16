@@ -1,1 +1,2 @@
-PASS cinco gráficos generados; PDF 262534 bytes.
+PASS OMS: 5 gráficos y PDF 262233 bytes.
+PASS Alarcón–Pittaluga: 3 gráficos y PDF 134996 bytes.

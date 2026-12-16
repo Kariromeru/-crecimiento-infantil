@@ -13,6 +13,67 @@
     WFH:{label:"Peso para la talla",short:"P/T",unit:"kg",flag:[-5,5],adjust:true},
     BMI:{label:"IMC para la edad",short:"IMC/E",unit:"kg/m²",flag:[-5,5],adjust:true}
   };
+  // Milad et al. (SOCHIPE 2010), tablas 2, 3 y 4, Rev Chil Pediatr 81(3):268–269.
+  // Datos conjuntos de recién nacidos chilenos, sin separación por sexo, semanas completas.
+  // Columnas: peso p3/p10/p25/p50/p75/p90 (g); talla p10/p50/p90 (cm); PCe p10/p50/p90 (cm).
+  const nationalRows=[
+    [24,601.0,640.6,691.0,749.1,835.0,897.9,29.8,31.5,35.0,21.9,23.2,24.4],
+    [25,613.5,666.0,733.8,808.7,894.1,963.3,30.9,32.8,36.2,22.8,24.3,25.7],
+    [26,660.9,728.2,812.4,903.5,992.6,1070.6,32.1,34.2,37.5,23.6,25.3,26.9],
+    [27,739.4,822.9,922.6,1029.2,1125.9,1214.6,33.4,35.6,38.8,24.5,26.4,28.1],
+    [28,845.0,945.7,1060.0,1181.4,1288.9,1390.1,34.8,37.0,40.2,25.5,27.4,29.1],
+    [29,973.8,1092.2,1220.3,1355.8,1476.9,1592.0,36.2,38.4,41.5,26.4,28.3,30.1],
+    [30,1122.0,1258.2,1399.1,1548.2,1685.0,1815.0,37.6,39.9,42.9,27.3,29.3,31.0],
+    [31,1285.6,1439.2,1592.0,1754.3,1908.3,2053.8,39.0,41.3,44.2,28.1,30.2,31.8],
+    [32,1460.8,1630.8,1794.8,1969.7,2141.9,2303.4,40.4,42.7,45.5,29.0,31.0,32.6],
+    [33,1643.6,1828.7,2003.0,2190.2,2380.9,2558.5,41.7,44.0,46.8,29.8,31.8,33.3],
+    [34,1830.2,2028.6,2212.3,2411.4,2620.5,2813.9,43.0,45.3,48.0,30.5,32.5,33.9],
+    [35,2016.6,2226.0,2418.4,2629.1,2855.9,3064.4,44.2,46.4,49.1,31.2,33.1,34.5],
+    [36,2198.9,2416.7,2617.0,2839.0,3082.1,3304.7,45.4,47.5,50.1,31.9,33.7,35.0],
+    [37,2373.4,2596.2,2803.6,3036.7,3294.2,3529.8,46.3,48.5,51.0,32.4,34.2,35.5],
+    [38,2536.0,2760.2,2973.9,3218.0,3487.5,3734.4,47.2,49.3,51.7,32.9,34.6,35.9],
+    [39,2682.8,2904.2,3123.7,3378.5,3657.0,3913.2,47.9,49.9,52.4,33.2,34.9,36.2],
+    [40,2810.0,3024.1,3248.4,3514.1,3797.9,4061.2,48.4,50.4,52.8,33.4,35.1,36.5],
+    [41,2913.7,3115.3,3343.9,3620.2,3905.3,4173.0,48.7,50.7,53.1,33.6,35.2,36.8],
+    [42,2989.9,3173.5,3405.7,3692.8,3974.3,4243.5,48.8,50.8,53.2,33.5,35.2,37.0]
+  ];
+  const nationalMeta={
+    PEg:{label:"Peso para edad postmenstrual",short:"P/EG",unit:"g",percentiles:[3,10,25,50,75,90],start:1},
+    LEg:{label:"Longitud para edad postmenstrual",short:"L/EG",unit:"cm",percentiles:[10,50,90],start:7},
+    CEG:{label:"Perímetro cefálico para edad postmenstrual",short:"PCe/EG",unit:"cm",percentiles:[10,50,90],start:10}
+  };
+  function nationalValues(key,week){
+    const m=nationalMeta[key];
+    if(!m||!Number.isInteger(week)||week<24||week>42)return null;
+    return nationalRows[week-24].slice(m.start,m.start+m.percentiles.length);
+  }
+  function nationalResult(key,week,y,reason){
+    const m=nationalMeta[key],thresholds=nationalValues(key,week),p=m.percentiles;
+    const base={reference:"AP",key,label:m.label,short:m.short,unit:m.unit,x:week,y,z:null,percentile:null,flag:false,available:false,percentileLabel:"—",minsal:"No calculado",who:"No aplicable"};
+    if(reason||!thresholds||!Number.isFinite(y)||y<=0)return {...base,reason:reason||(!thresholds?"Edad fuera de la referencia nacional.":"Medición no ingresada.")};
+    const j=thresholds.findIndex(v=>y<=v);
+    const band=j<0?"> P"+p.at(-1):y===thresholds[j]?"P"+p[j]:j===0?"< P"+p[0]:"P"+p[j-1]+"–P"+p[j];
+    const lo=thresholds[p.indexOf(10)],hi=thresholds[p.indexOf(90)];
+    const zone=y<lo?"low":y>hi?"high":"middle";
+    return {...base,available:true,zone,percentileLabel:band,minsal:zone==="low"?"Por debajo de P10":zone==="high"?"Por encima de P90":"Entre P10 y P90",reason:zone!=="middle"?"Verificar medición y evolución con el equipo de salud.":null};
+  }
+  function birthAdequacy(weeks,grams){
+    const r=nationalResult("PEg",weeks,grams);
+    if(!r.available)return null;
+    return {band:r.percentileLabel,label:r.zone==="low"?"PEG · pequeño para edad gestacional":r.zone==="high"?"GEG · grande para edad gestacional":"AEG · adecuado para edad gestacional"};
+  }
+  function evaluateNational(input,ages){
+    const week=Math.floor(ages.pma/7);
+    const rows=[nationalResult("PEg",week,input.weight,input.oedema==="yes"||input.oedema==="unknown"?"Edema: peso no interpretable sin revisión clínica.":null),
+      nationalResult("LEg",week,input.height,input.height!=null&&input.position!=="recumbent"?"Repetir longitud acostado/a; no convertir talla de pie en esta referencia.":null),
+      nationalResult("CEG",week,input.hc)];
+    return {reference:"AP",items:rows,summary:rows[0].available?"Peso actual: "+rows[0].minsal+". Valorar la trayectoria de crecimiento.":"Peso actual no evaluable.",notes:[
+      "Curvas nacionales Alarcón–Pittaluga (SOCHIPE 2010), tablas 2–4; MINSAL 2021, anexo 12. Referencia conjunta de ambos sexos, por semanas completas postmenstruales.",
+      "Los tramos y percentiles exactos publicados se informan sin interpolar percentiles ni estimar Z. No corresponde aplicar P/T o IMC/E OMS antes de 40 semanas.",
+      "PEG, AEG y GEG se refieren al peso al nacimiento, no a la medición actual. Evaluar la trayectoria y los antecedentes neonatales.",
+      "La referencia de PCe tiene muestras pequeñas en las primeras semanas; interpretar con precaución. Si hay edema o retención de líquidos, el peso no debe interpretarse."
+    ]};
+  }
   const DAY=86400000, MONTH=30.4375, MAX_AGE=1826;
   // MINSAL 2021, Tabla III-12. Explicit ambiguity at 1500 g, 32–33+6 weeks.
   const policy={version:"MINSAL 2021 · Tabla III-12",veryLow:{beforeWeeks:32,belowGrams:1500,months:24},moderate:{fromWeeks:32,toWeeks:34,aboveGrams:1500,months:12},late:{fromWeeks:34,toWeeks:37,minGrams:1500,months:6}};
@@ -81,14 +142,18 @@
       const gest=gw*7+gd, missing=280-gest;
       const pma=gest+chrono, corrected=chrono-missing, due=addDays(dob,missing), cat=classifyPreterm(gw,bw);
       Object.assign(out,{pma,corrected,correctedLabel:corrected>=0?calendarLabel(due,ev):"Aún no alcanza la FPP",due:due.toISOString().slice(0,10),missing,category:cat?.label||"No resuelta",months:cat?.months??null});
-      if(pma<280){out.blocked="Menor de 40 semanas postmenstruales. MINSAL indica utilizar las curvas intrauterinas nacionales. No están integradas: no se calculan indicadores OMS ni se extrapolan curvas.";}
+      if(pma<280){
+        out.reference="AP";out.mode="postmenstrual";out.effective=pma;out.effectiveLabel=ageLabel(pma);
+        if(pma<168)out.blocked="Edad postmenstrual inferior a 24 semanas: fuera de la referencia nacional Alarcón–Pittaluga.";
+        else out.notes.push("Antes de 40 semanas postmenstruales se aplica la referencia nacional Alarcón–Pittaluga.");
+      }
       else if(!cat){out.blocked="La tabla III-12 no resuelve expresamente esta combinación (32–33+6 semanas y exactamente 1.500 g). Requiere criterio clínico y confirmación normativa.";}
       else if(+ev<+addMonths(due,cat.months)){
         out.effective=corrected;out.effectiveLabel=out.correctedLabel;out.mode="corregida";out.underOne=+ev<+addMonths(due,12);
         out.notes.push("Corrección de edad hasta cumplir "+cat.months+" meses corregidos, según tabla III-12.");
       }else out.notes.push("Período de corrección cumplido ("+cat.months+" meses corregidos); se aplica edad cronológica.");
     }else if(condition==="unknown")out.blocked="Antecedente de prematuridad no confirmado. Verifica el nacimiento antes de aplicar curvas por edad.";
-    if(chrono<0||chrono>MAX_AGE)out.blocked="Edad cronológica fuera del rango de esta versión OMS (0 a 1826 días, menor de 60 meses).";
+    if(chrono<0||chrono>MAX_AGE)out.blocked="Edad cronológica fuera del rango de las tablas OMS disponibles (0 a 1826 días, menor de 60 meses).";
     if(out.effective<0||out.effective>MAX_AGE)out.blocked=out.blocked||"Edad de referencia fuera de tabla OMS.";
     return out;
   }
@@ -163,6 +228,7 @@
   }
   function evaluate(t,input,ages){
     if(ages.blocked)return {items:[],summary:"No evaluable: "+ages.blocked,notes:[]};
+    if(ages.reference==="AP")return evaluateNational(input,ages);
     const a=ages.effective,s=input.sex,weight=input.weight==null?null:input.weight/1000;
     const h=standardHeight(a,input.position,input.height),k=a<731?"WFL":"WFH";
     const blockedWeight=input.oedema==="yes"?"Edema bilateral informado: los indicadores de peso no son interpretables.":input.oedema==="unknown"?"Edema no confirmado: verificar antes de interpretar indicadores de peso.":null;
@@ -210,7 +276,17 @@
     const context="La edad desde su nacimiento es de "+familyAge(ages.chronoLabel)+".";
     const correction=input.condition==="preterm"?(ages.mode==="corregida"?"Como nació antes de tiempo, para comparar su crecimiento usamos una edad ajustada de "+familyAge(ages.correctedLabel)+", calculada desde la fecha en que se esperaba su nacimiento.":ages.pma<280?"Nació antes de tiempo y aún no ha llegado a su fecha probable de parto. Se necesita una referencia especial de crecimiento.":ages.blocked?"Nació antes de tiempo; esta evaluación necesita revisión profesional antes de comparar su crecimiento.":"Nació antes de tiempo; para estas curvas ya corresponde usar la edad desde el nacimiento."):"Para comparar su crecimiento se utiliza la edad desde el nacimiento.";
     const items=[];
-    if(ages.blocked||!evaluation.items.length)return {date:dateLabel,context,correction,overview:"Aún no es posible comparar estas mediciones con las curvas disponibles. La matrona debe revisar los antecedentes y utilizar la referencia correspondiente.",items,meaning:"Las curvas nos ayudan a comparar el crecimiento con un patrón de referencia. Cada niño o niña crece a su propio ritmo; una medición aislada no muestra cómo ha ido creciendo.",caution:"Este resumen es un borrador informativo pendiente de validación. No reemplaza la evaluación de salud ni debe entregarse a familias para decisiones clínicas."};
+    if(ages.blocked||!evaluation.items.length)return {date:dateLabel,context,correction,overview:"Aún no es posible comparar estas mediciones con las curvas disponibles. La matrona debe revisar los antecedentes y utilizar la referencia correspondiente.",items,meaning:"Las curvas nos ayudan a comparar el crecimiento con un patrón de referencia. Cada niño o niña crece a su propio ritmo; una medición aislada no muestra cómo ha ido creciendo.",caution:"Esta información no reemplaza el control de salud. No usar para decisiones asistenciales."};
+    if(evaluation.reference==="AP"){
+      const pm=ageLabel(ages.pma).split(" (")[0];
+      const names={PEg:"Peso",LEg:"Longitud",CEG:"Tamaño de su cabeza"};
+      const descriptions={PEg:"Compara el peso con una referencia chilena para bebés de una edad gestacional equivalente.",LEg:"Compara cuánto mide con la referencia para la edad que tendría si aún estuviera en gestación.",CEG:"Compara la medida alrededor de su cabeza con la referencia para su edad postmenstrual."};
+      return {date:dateLabel,context,correction:"Nació antes de tiempo y aún no alcanza su fecha probable de parto. Para orientar este control usamos la edad postmenstrual: "+pm+".",
+        overview:"Usamos curvas chilenas especiales para bebés prematuros antes de las 40 semanas. La matrona revisará cada medida junto con su evolución y antecedentes.",
+        items:evaluation.items.map(r=>({title:names[r.key],measure:r.y==null?"Medición no ingresada":r.y.toLocaleString("es-CL",{maximumFractionDigits:r.unit==="cm"?1:0})+" "+r.unit,meaning:descriptions[r.key],finding:!r.available?"Esta medida necesita revisión antes de compararla.":r.zone==="middle"?"La medida está entre las líneas de referencia P10 y P90. Lo importante es observar su evolución.":"La medida está "+(r.zone==="low"?"por debajo":"por encima")+" de la franja P10–P90. Conviene que la matrona la revise junto con los controles previos.",tone:!r.available||r.zone!=="middle"?"review":"within"})),
+        meaning:"Cada línea representa una posición de referencia para bebés de una edad gestacional semejante. No son metas que deban alcanzarse exactamente. El crecimiento se valora a lo largo del tiempo.",
+        caution:"Esta información no reemplaza el control de salud. No usar para decisiones asistenciales."};
+    }
     const by=Object.fromEntries(evaluation.items.map(r=>[r.key,r]));
     const pw=by.WFL||by.WFH, primary=ages.underOne?(valid(pw)&&pw.z>=1?pw:valid(pw)&&valid(by.WFA)?by.WFA:null):valid(pw)?pw:null;
     let overview="No hay suficientes mediciones válidas para hacer una comparación nutricional completa. Podemos revisar lo que sí se pudo medir.";
@@ -243,8 +319,8 @@
       const measure=r.y==null?"Medición no ingresada":(r.y.toLocaleString("es-CL",{minimumFractionDigits:r.unit==="cm"?1:2,maximumFractionDigits:r.unit==="cm"?1:2})+" "+r.unit);
       items.push({title:titles[r.key]||r.label,measure,meaning:meanings[r.key]||"",finding,tone});
     }
-    return {date:dateLabel,context,correction,overview,items,meaning:"Los gráficos comparan la medición de hoy con una referencia de crecimiento. El punto indica dónde se ubica; las líneas no son metas que deba alcanzar exactamente. Importa observar su propia evolución a lo largo de los controles, no solo un número.",caution:"Este resumen es informativo y está pendiente de validación clínica. No reemplaza el control de salud, ni se deben entregar sus resultados a familias para decisiones clínicas. Si existe edema o retención de líquidos, los resultados de peso necesitan revisión."};
+    return {date:dateLabel,context,correction,overview,items,meaning:"Los gráficos comparan la medición de hoy con una referencia de crecimiento. El punto indica dónde se ubica; las líneas no son metas que deba alcanzar exactamente. Importa observar su propia evolución a lo largo de los controles, no solo un número.",caution:"Esta información no reemplaza el control de salud. No usar para decisiones asistenciales. Si existe edema o retención de líquidos, el peso necesita revisión."};
   }
-  const api={files,meta,policy,parseTable,validateTables,loadTables,date,addDays,addMonths,daysBetween,ageLabel,calendarLabel,birthCondition,classifyPreterm,ageDetails,params,rawZ,lmsValue,percentile,round2,standardHeight,result,minsalClassification,whoClassification,evaluate,formatDateCL,familyAge,familySummary,MONTH,MAX_AGE};
+  const api={files,meta,policy,nationalMeta,nationalValues,nationalResult,birthAdequacy,parseTable,validateTables,loadTables,date,addDays,addMonths,daysBetween,ageLabel,calendarLabel,birthCondition,classifyPreterm,ageDetails,params,rawZ,lmsValue,percentile,round2,standardHeight,result,minsalClassification,whoClassification,evaluate,formatDateCL,familyAge,familySummary,MONTH,MAX_AGE};
   if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.Growth=api;
 })(typeof globalThis!=="undefined"?globalThis:this);

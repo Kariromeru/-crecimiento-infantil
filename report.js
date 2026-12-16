@@ -17,7 +17,7 @@
     const text=(x,yy,s,size=11,bold=false,color=rgb.ink)=>commands.push(`BT /F${bold?2:1} ${size} Tf ${color} rg 1 0 0 1 ${x.toFixed(2)} ${(H-yy).toFixed(2)} Tm (${esc(s)}) Tj ET`);
     const rect=(x,yy,w,h,color)=>commands.push(`${color} rg ${x} ${(H-yy-h).toFixed(2)} ${w} ${h} re f`);
     function finish(){
-      text(40,H-27,"Crecimiento Infantil | Informe de revisión - NO VALIDADO CLÍNICAMENTE",9,false,rgb.muted);
+      text(40,H-27,"Crecimiento Infantil | Matrona Karina Romero",9,false,rgb.muted);
       text(W-76,H-27,"Pág. "+(pages.length+1),9,false,rgb.muted);
       const content=te.encode(commands.join("\n")+"\n"),stream=add({head:`<< /Length ${content.length} >>\nstream\n`,bytes:content,tail:"endstream"});
       let xobj=images.map((im,i)=>"/Im"+i+" "+im+" 0 R").join(" ");
@@ -33,36 +33,42 @@
       for(const v of wrap(s,size===10?95:85)){if(y>H-60)page("Continuación del informe");text(40,y,v,size,bold,color);y+=size+4;}
     }
     function heading(s){if(y>H-90)page("Continuación del informe");y+=9;text(40,y,s,13,true,rgb.berry);y+=18;}
-    page("Informe antropométrico - desarrollo");
-    rect(40,y-12,W-80,31,rgb.pale);text(48,y,"Validación clínica pendiente. No utilizar como diagnóstico ni para decisiones",10,true,rgb.berry);text(48,y+13,"asistenciales o entrega clínica a familias hasta completar la validación.",10,true,rgb.berry);y+=37;
+    page("Informe antropométrico");
+    rect(40,y-12,W-80,31,rgb.pale);text(48,y,"Validación clínica independiente no completada. Interpretación profesional",10,true,rgb.berry);text(48,y+13,"indispensable; no utilizar para decisiones asistenciales.",10,true,rgb.berry);y+=37;
     const i=state.input,a=state.ages,e=state.evaluation;
     line("Evaluación: "+root.Growth.formatDateCL(i.evalDate)+" | Sexo de referencia: "+(i.sex==="F"?"femenino":"masculino"));
     line("Nacimiento: "+root.Growth.formatDateCL(i.dob)+" | Edad cronológica: "+a.chronoLabel+" ("+a.chrono+" días)");
     line("Edad utilizada en curvas: "+(a.blocked?"no aplicable":a.mode));
     if(a.pma!==undefined){line("Postmenstrual: "+root.Growth.ageLabel(a.pma)+" | Corregida: "+a.correctedLabel);line("Prematuridad: "+a.category+" | Fecha probable de parto: "+root.Growth.formatDateCL(a.due));line("Gestación al nacer: "+i.gw+"+"+i.gd+" semanas | Peso al nacer: "+i.bw+" g");}
     else line("Condición de nacimiento: "+root.Growth.birthCondition(i.gw,i.gd).label+" | Edad gestacional: "+(i.gw??"--")+"+"+(i.gd??"--")+" | Peso al nacer: "+(i.bw??"--")+" g");
+    const birth=root.Growth.birthAdequacy(i.gw,i.bw);if(birth)line("Adecuación peso al nacer: "+birth.label+" | "+birth.band);
     heading("Mediciones");
     line("Peso "+(i.weight??"--")+" g | Longitud/talla "+(i.height??"--")+" cm | PCe "+(i.hc??"--")+" cm");
     line("Posición: "+(i.position==="recumbent"?"acostado/a":i.position==="standing"?"de pie":"no informada"));
     if(e.standardHeight?.value!=null)line("Longitud/talla estandarizada OMS: "+fmt(e.standardHeight.value,1)+" cm. "+e.standardHeight.reason);
-    heading("Calificación orientativa MINSAL y comparación OMS");
+    heading(e.reference==="AP"?"Crecimiento postmenstrual · referencia nacional":"Calificación orientativa MINSAL y comparación OMS");
     line(e.summary,true);
     for(const r of e.items){
       if(y>H-100)page("Indicadores (continuación)");
-      line(r.short+" | "+r.label+" | "+fmt(r.y,r.unit==="cm"?1:2)+" "+r.unit,true);
-      line("Z (OMS 2006): "+fmt(r.z)+" | Percentil derivado: "+percent(r.percentile),false,10);
-      line("MINSAL (principal): "+r.minsal,false,10);
-      line("OMS (comparación): "+r.who,false,10);
+      line(r.short+" | "+r.label+" | "+fmt(r.y,r.unit==="g"?0:r.unit==="cm"?1:2)+" "+r.unit,true);
+      if(r.reference==="AP"){
+        line("Semana completa: "+r.x+" | Tramo percentil: "+r.percentileLabel,false,10);
+        line("Alarcón-Pittaluga (MINSAL): "+r.minsal,false,10);
+      }else{
+        line("Z (OMS 2006): "+fmt(r.z)+" | Percentil derivado: "+percent(r.percentile),false,10);
+        line("MINSAL (principal): "+r.minsal,false,10);
+        line("OMS (comparación): "+r.who,false,10);
+      }
       if(r.reason)line(r.reason,false,10,rgb.muted);
     }
     heading("Observaciones profesionales");
     line(observations||"Sin observaciones registradas.");
     heading("Referencias y límites");
-    line("OMS Child Growth Standards 2006; tablas LMS oficiales WHO anthro (GPL-3). MINSAL Norma Técnica 2021: tablas II-30, II-32, II-33, II-35 y III-12.",false,10);
+    line("OMS 2006; tablas LMS WHO anthro. MINSAL 2021, tablas II-30 a II-35, III-10, III-12 y anexo 12. Alarcón-Pittaluga, SOCHIPE 2010, tablas 2-4.",false,10);
     for(const n of [...a.notes,...e.notes])line(n,false,10);
     line("No se almacenan datos en la aplicación. El PDF descargado queda bajo control de quien lo guarda.",false,10);
     const family=state.family||root.Growth.familySummary(i,a,e);
-    page("Resumen para la familia - borrador");
+    page("Resumen para la familia");
     line("Control del "+family.date,true);
     line(family.context);line(family.correction);
     heading("¿Qué nos dice esta evaluación?");
@@ -76,14 +82,14 @@
     line(family.meaning);line(family.caution,false,10,rgb.muted);
     if(state.charts.length){
       for(let j=0;j<state.charts.length;j+=2){
-        page("Curvas de crecimiento | OMS 2006");
+        page(e.reference==="AP"?"Curvas nacionales | Alarcón-Pittaluga":"Curvas de crecimiento | OMS 2006");
         for(const {canvas,row} of state.charts.slice(j,j+2)){
           text(40,y,row.label+" ("+row.short+")",13,true,rgb.berry);y+=18;
           const src=canvas.toDataURL("image/jpeg",.92).split(",")[1], bin=Uint8Array.from(atob(src),c=>c.charCodeAt(0));
           const im=add({head:`<< /Type /XObject /Subtype /Image /Width ${canvas.width} /Height ${canvas.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${bin.length} >>\nstream\n`,bytes:bin,tail:"\nendstream"});
           const idx=images.length;images.push(im);const iw=470,ih=iw*canvas.height/canvas.width;
           commands.push(`q ${iw} 0 0 ${ih} ${((W-iw)/2).toFixed(2)} ${(H-y-ih).toFixed(2)} cm /Im${idx} Do Q`);y+=ih+15;
-          text(40,y,"Referencia: "+i.sex+" | Edad "+a.effective+" días | Z "+fmt(row.z)+" | Punto: medición actual.",10,false,rgb.muted);y+=27;
+          text(40,y,row.reference==="AP"?"Semana completa "+row.x+" | "+row.percentileLabel+" | Punto: medición actual.":"Referencia: "+i.sex+" | Edad "+a.effective+" días | Z "+fmt(row.z)+" | Punto: medición actual.",10,false,rgb.muted);y+=27;
         }
       }
     }
@@ -97,6 +103,6 @@
     const start=length;put("xref\n0 "+objects.length+"\n0000000000 65535 f \n");for(let j=1;j<objects.length;j++)put(String(offsets[j]).padStart(10,"0")+" 00000 n \n");put("trailer\n<< /Size "+objects.length+" /Root "+catalog+" 0 R >>\nstartxref\n"+start+"\n%%EOF\n");
     return new Blob(chunks,{type:"application/pdf"});
   }
-  function download(state,obs){const blob=build(state,obs),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="crecimiento-infantil-"+state.input.evalDate+"-revision.pdf";a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);}
+  function download(state,obs){const blob=build(state,obs),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="crecimiento-infantil-"+state.input.evalDate+".pdf";a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);}
   root.GrowthReport={build,download};
 })(globalThis);

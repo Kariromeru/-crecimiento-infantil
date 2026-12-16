@@ -1,1 +1,1 @@
-Prueba E2E con navegador no ejecutada: el entorno no contiene el ejecutable Chromium. Se entrega tests/test-browser.js para repetirla con Playwright y Chromium instalados. No se ha probado la instalación física Android.
+NO EJECUTADA: Chromium no inicia porque /usr/lib/chromium/chromium no está instalado en este entorno (exit 127). Se actualizó el script de pruebas para ambos flujos, PDF y modo avión simulado de navegador. Requiere Chromium operativo.

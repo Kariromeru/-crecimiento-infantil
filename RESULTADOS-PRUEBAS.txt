@@ -11,7 +11,7 @@ PASS Conversión longitud/talla 730 y 731 días
 PASS Medición de pie antes 9 meses bloqueada
 PASS Rangos P/L y P/T no extrapolan
 PASS Fechas inválidas y límites
-PASS Prematuro 30+2, 1200 g y PMA 39 semanas: no OMS
+PASS Prematuro 30+2, 1200 g y PMA 39 semanas: referencia nacional
 PASS Prematuro moderado 33 semanas >1500g corregido hasta 12 meses
 PASS Prematuro tardío 35 semanas 1500g: 6 meses
 PASS 1500g exactos y 32-33+6: no inferir categoría
@@ -31,6 +31,16 @@ PASS Sin campo edema calcula de forma condicionada a revisión clínica
 PASS HTML sin selector de condición o edema, con condición calculada
 PASS FPP UI y PDF dd/mm/aaaa, sin afectar fecha interna UTC
 PASS Resumen para familia contiene significado y valores sin emitir diagnóstico
-PASS Resumen prematuro con corrección explica edad y bloquea si aún no cumple 40 semanas
+PASS Resumen prematuro explica edad corregida y referencia nacional antes de 40 semanas
 PASS Resumen incompleto evita calificación tranquilizadora como conclusión
-35 pruebas aprobadas.
+PASS 19 semanas por referencia, percentiles estrictamente ordenados
+PASS Valores publicados de peso a 24, 30, 32 y 42 semanas
+PASS Valores publicados longitud y PCe a 24, 32 y 39 semanas
+PASS Percentil exacto, intervalo y extremos sin Z ni extrapolación
+PASS Clasificación de peso al nacer: cortes p10 y p90 inclusivos
+PASS Cambio de referencia 39+6 a 40+0, sin OMS antes
+PASS Prematuro <24 semanas: bloqueo; al llegar a 24 semanas se usa AP
+PASS AP no usa conversión OMS ante talla de pie ni interpreta peso con edema
+PASS 1500 g exactos: AP antes de 40 semanas, después revisión de período
+PASS 228 percentiles: coincidencia exacta contra extracción del artículo
+45 pruebas aprobadas.
