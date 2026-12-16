@@ -31,12 +31,13 @@
     </section>
     <section class="panel"><div class="section-heading"><div><h2>Antecedentes perinatales</h2><p>Determinan si es necesario corregir la edad.</p></div></div>
       <div class="grid">
-        <label>Condición de nacimiento<select id="condition" required><option value="">Seleccionar</option><option value="term">De término</option><option value="preterm">Prematuro/a</option><option value="unknown">No confirmada</option></select></label>
-        <label>Edad gestacional · semanas<input id="gaWeeks" type="number" min="20" max="45" step="1" inputmode="numeric" placeholder="Ej. 34"></label>
-        <label>Edad gestacional · días<input id="gaDays" type="number" min="0" max="6" step="1" inputmode="numeric" placeholder="Ej. 2"></label>
+        
+        <label>Edad gestacional · semanas<input id="gaWeeks" required type="number" min="20" max="45" step="1" inputmode="numeric" placeholder="Ej. 34"></label>
+        <label>Edad gestacional · días<input id="gaDays" required type="number" min="0" max="6" step="1" inputmode="numeric" placeholder="Ej. 2"></label>
         <label>Peso al nacer (gramos)<input id="birthWeight" type="number" min="100" max="8000" step="1" inputmode="numeric" placeholder="Ej. 2200"></label>
       </div>
-      <p class="helper">Para prematuros, completa semanas, días y peso al nacer. Si no alcanzan las 40 semanas postmenstruales, se detiene el cálculo OMS.</p>
+      <div class="auto-condition" aria-live="polite"><span>Condición de nacimiento calculada</span><strong id="conditionStatus">Pendiente: ingresa semanas y días gestacionales</strong></div>
+      <p class="helper">Ingresa la edad gestacional completa. Para prematuros también se necesita peso al nacer. Antes de 40 semanas postmenstruales no se aplican las curvas OMS.</p>
     </section>
     <section class="panel"><div class="section-heading"><div><h2>Antropometría actual</h2><p>Registra solo mediciones disponibles y verificadas.</p></div></div>
       <div class="grid">
@@ -44,9 +45,8 @@
         <label>Longitud o talla (cm)<input id="height" type="number" min="20" max="150" step="0.1" inputmode="decimal" placeholder="Ej. 72.5"></label>
         <label>Perímetro cefálico (cm)<input id="hc" type="number" min="10" max="80" step="0.1" inputmode="decimal" placeholder="Ej. 44.2"></label>
         <label>Posición de medición<select id="position"><option value="">Seleccionar</option><option value="recumbent">Acostado/a · longitud</option><option value="standing">De pie · talla</option></select></label>
-        <label>Edema bilateral con fóvea<select id="oedema" required><option value="">Seleccionar</option><option value="no">No</option><option value="yes">Sí</option><option value="unknown">No evaluado / no confirmado</option></select></label>
       </div>
-      <p class="helper">Los límites de ingreso solo detectan errores de digitación; no son criterios diagnósticos. Los indicadores de peso se bloquean si el edema no se descarta.</p>
+      <p class="helper">Los límites de ingreso solo detectan errores de digitación; no son criterios diagnósticos. Los indicadores dependientes del peso requieren confirmar clínicamente que no hay edema ni retención de líquidos.</p>
     </section>
     <div class="actions"><button id="calculate" class="primary" type="submit" disabled>Calcular evaluación</button><button class="secondary" id="clearBtn" type="button">Limpiar evaluación</button></div>
   </form>
@@ -56,7 +56,7 @@
       <div id="summary" class="notice hidden"></div>
     </div>
     <section id="clinical" class="hidden">
-      <div class="panel"><h2>Indicadores antropométricos</h2><p class="helper">Z y percentiles derivados del estándar OMS 2006. Interpretación orientativa con MINSAL 2021.</p><div id="indicatorResults" class="indicator-grid"></div><div id="clinicalNotes" class="helper"></div></div>
+      <div class="panel"><h2>Indicadores antropométricos</h2><p class="helper">El puntaje Z y percentil se calculan con las tablas OMS 2006. La clasificación principal usa MINSAL 2021 y se muestra por separado la comparación OMS.</p><div id="indicatorResults" class="indicator-grid"></div><div id="clinicalNotes" class="helper"></div></div>
       <div class="panel"><h2>Curvas de crecimiento</h2><p class="helper">Líneas de puntajes Z; el punto muestra la medición de esta evaluación.</p><div id="charts" class="chart-grid"></div></div>
     </section>
     <section class="panel"><h2>Informe de revisión</h2><p class="helper">Será descargado únicamente cuando lo solicites. El archivo queda bajo tu control y no se envía a ningún servidor.</p>
@@ -69,7 +69,7 @@
     <p>No se han incorporado las curvas intrauterinas nacionales Alarcón–Pittaluga, ni referencias Fenton o INTERGROWTH-21st. No se calcula fuera del rango de las tablas disponibles.</p>
     <p>Sin cuentas, cookies, datos persistentes, analítica ni base de datos. El caché contiene solo archivos estáticos. Los campos y resultados se limpian al salir cuando el navegador lo permite; los archivos PDF guardados permanecen bajo tu control.</p>
   </details>
-  <footer>Crecimiento Infantil · Matrona Karina Romero · versión 0.2.1 de desarrollo</footer>
+  <footer>Crecimiento Infantil · Matrona Karina Romero · versión 0.3.0 de desarrollo</footer>
 </main>
 <script src="./engine.js" defer></script><script src="./charts.js" defer></script><script src="./report.js" defer></script><script src="./app.js" defer></script>
 </body>

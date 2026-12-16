@@ -38,19 +38,21 @@
     const i=state.input,a=state.ages,e=state.evaluation;
     line("Evaluación: "+i.evalDate+" | Sexo de referencia: "+(i.sex==="F"?"femenino":"masculino"));
     line("Nacimiento: "+i.dob+" | Edad cronológica: "+a.chronoLabel+" ("+a.chrono+" días)");
-    line("Edad de referencia: "+a.mode+" | "+a.effectiveLabel+" ("+a.effective+" días)");
+    line("Edad utilizada en curvas: "+(a.blocked?"no aplicable":a.mode));
     if(a.pma!==undefined){line("Postmenstrual: "+root.Growth.ageLabel(a.pma)+" | Corregida: "+a.correctedLabel);line("Prematuridad: "+a.category+" | FPP estimada: "+a.due);line("Gestación al nacer: "+i.gw+"+"+i.gd+" semanas | Peso al nacer: "+i.bw+" g");}
-    else line("Condición de nacimiento: "+(i.condition==="term"?"término":"no confirmada")+" | Edad gestacional: "+(i.gw??"--")+"+"+(i.gd??"--")+" | Peso al nacer: "+(i.bw??"--")+" g");
+    else line("Condición de nacimiento: "+root.Growth.birthCondition(i.gw,i.gd).label+" | Edad gestacional: "+(i.gw??"--")+"+"+(i.gd??"--")+" | Peso al nacer: "+(i.bw??"--")+" g");
     heading("Mediciones");
     line("Peso "+(i.weight??"--")+" g | Longitud/talla "+(i.height??"--")+" cm | PCe "+(i.hc??"--")+" cm");
-    line("Posición: "+(i.position==="recumbent"?"acostado/a":i.position==="standing"?"de pie":"no informada")+" | Edema: "+(i.oedema==="no"?"no":i.oedema==="yes"?"sí":"no confirmado"));
+    line("Posición: "+(i.position==="recumbent"?"acostado/a":i.position==="standing"?"de pie":"no informada"));
     if(e.standardHeight?.value!=null)line("Longitud/talla estandarizada OMS: "+fmt(e.standardHeight.value,1)+" cm. "+e.standardHeight.reason);
-    heading("Calificación orientativa");
+    heading("Calificación orientativa MINSAL y comparación OMS");
     line(e.summary,true);
     for(const r of e.items){
       if(y>H-100)page("Indicadores (continuación)");
       line(r.short+" | "+r.label+" | "+fmt(r.y,r.unit==="cm"?1:2)+" "+r.unit,true);
-      line("Z: "+fmt(r.z)+" | Percentil derivado: "+percent(r.percentile)+" | "+r.classification,false,10);
+      line("Z (OMS 2006): "+fmt(r.z)+" | Percentil derivado: "+percent(r.percentile),false,10);
+      line("MINSAL (principal): "+r.minsal,false,10);
+      line("OMS (comparación): "+r.who,false,10);
       if(r.reason)line(r.reason,false,10,rgb.muted);
     }
     heading("Observaciones profesionales");

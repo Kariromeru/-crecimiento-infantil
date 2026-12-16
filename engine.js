@@ -62,6 +62,12 @@
     if(m<0)return "Aún no alcanza la FPP";
     return Math.floor(m/12)+" a "+(m%12)+" m "+daysBetween(addMonths(a,m),b)+" d";
   }
+  // Gestational condition is derived solely from the completed gestational weeks and days.
+  function birthCondition(weeks,days){
+    if(!Number.isInteger(weeks)||weeks<20||weeks>45||!Number.isInteger(days)||days<0||days>6)return {code:"unknown",label:"Pendiente: ingresa semanas y días gestacionales"};
+    const gest=weeks*7+days;
+    return gest<259?{code:"preterm",label:"Prematuro/a"}:gest<294?{code:"term",label:"De término"}:{code:"postterm",label:"Postérmino"};
+  }
   function classifyPreterm(weeks,grams,p=policy){
     if(weeks<p.veryLow.beforeWeeks || grams<p.veryLow.belowGrams)return {label:"Prematuro de alto riesgo / muy bajo peso según criterio MINSAL",months:p.veryLow.months};
     if(weeks>=p.moderate.fromWeeks && weeks<p.moderate.toWeeks && grams>p.moderate.aboveGrams)return {label:"Prematuro moderado",months:p.moderate.months};
@@ -137,6 +143,24 @@
   function deficit(z){return z<=-2?"Desnutrición":z<=-1?"Riesgo de desnutrir":z<1?"Normal / eutrófico":"Por encima de +1 DE: complementar con P/T.";}
   function weightLength(z){return z<=-2?"Desnutrición":z<=-1?"Riesgo de desnutrir":z<1?"Normal / eutrófico":z<2?"Sobrepeso":"Obesidad";}
   function valid(r){return r&&r.z!==null&&!r.flag;}
+  // MINSAL, Norma Técnica 2021, II-32/33/35. The WHO growth standard supplies Z.
+  // Nutrition classification for < 1 year uses WFA except WFL >= +1.
+  function minsalClassification(key,z,underOne){
+    if(key==="HFA")return stat(z);
+    if(key==="HCFA")return z<=-2?"PCe bajo · criterio de microcefalia (confirmar)":z>=2?"PCe alto · requiere corrección por talla (confirmar)":"Normal";
+    if(key==="WFA")return underOne?deficit(z):z<=-2?"Peso/edad bajo (complementario)":z<=-1?"Peso/edad bajo, entre −2 y −1 DE (complementario)":z<1?"Entre −1 y +1 DE (complementario)":"Peso/edad elevado; no define exceso de peso";
+    if(key==="BMI")return "Complementario OMS; no determina calificación MINSAL antes de 5 años";
+    return underOne&&z<1?(z<=-2?"P/T ≤ −2 DE":z<=-1?"P/T entre −2 y −1 DE":"P/T entre −1 y +1 DE")+" · complementario; el déficit se clasifica por P/E":weightLength(z);
+  }
+  // WHO, Infant and young child feeding counselling: integrated course, Growth problems chart, p. 35.
+  // "Above" and "below" are strict boundaries; use same Z rounded to 2 decimals as displayed.
+  // HCFA is not given a disease class in this chart; report only position in the WHO reference.
+  function whoClassification(key,z){
+    if(key==="HFA")return z< -3?"Talla/edad muy baja (retraso grave del crecimiento)":z< -2?"Talla/edad baja (retraso del crecimiento)":z>3?"Talla muy alta · revisar contexto":"Dentro del rango de referencia";
+    if(key==="WFA")return z< -3?"Peso/edad muy bajo":z< -2?"Peso/edad bajo":z>3?"Peso/edad muy alto; evaluar P/T o IMC/E":"Dentro del rango de referencia";
+    if(key==="HCFA")return z< -2?"Por debajo de −2 DE":z>2?"Por encima de +2 DE":"Entre −2 y +2 DE";
+    return z< -3?"Emaciación grave":z< -2?"Emaciación":z>3?"Obesidad":z>2?"Sobrepeso":z>1?"Posible riesgo de sobrepeso":"Dentro del rango de referencia";
+  }
   function evaluate(t,input,ages){
     if(ages.blocked)return {items:[],summary:"No evaluable: "+ages.blocked,notes:[]};
     const a=ages.effective,s=input.sex,weight=input.weight==null?null:input.weight/1000;
@@ -151,12 +175,10 @@
       result(t,"BMI",s,a,weight!==null&&h.value!==null?weight/(h.value/100)**2:null,blockedWeight||heightReason)
     ];
     for(const r of rows){
-      r.classification=!valid(r)?(r.flag?"Revisar medición":"No calculado"):
-        r.key==="HFA"?stat(r.z):
-        r.key==="HCFA"?(r.z<=-2?"PCe bajo (criterio de microcefalia; confirmar)":r.z>=2?"PCe alto (criterio de macrocefalia; requiere ajuste por talla)":"Normal"):
-        r.key==="WFA"?(ages.underOne?deficit(r.z):r.z<=-2?"Peso/edad bajo":r.z<=-1?"Peso/edad bajo (-2 a -1 DE)":r.z<1?"Entre -1 y +1 DE":"Peso/edad elevado; no diagnostica exceso"):
-        r.key==="BMI"?(r.z<=-2?"IMC bajo respecto al estándar OMS":r.z>=2?"IMC elevado respecto al estándar OMS":"IMC complementario"): 
-        (ages.underOne&&r.z<1?"Indicador complementario antes de 1 año":weightLength(r.z));
+      const unavailable=r.flag?"Revisar medición":"No calculado";
+      r.minsal=valid(r)?minsalClassification(r.key,r.z,ages.underOne):unavailable;
+      r.who=valid(r)?whoClassification(r.key,r.z):unavailable;
+      r.classification=r.minsal; // compatibility with earlier consumers
     }
     const [w,l,p,hc,bmi]=rows;
     let summary;
@@ -165,12 +187,12 @@
       else if(valid(w)&&valid(p))summary=deficit(w.z)+" (P/E, menor de 1 año).";
       else summary="No se puede establecer la calificación orientativa: se requiere P/E y P/T válidos para descartar la excepción de exceso.";
     }else summary=valid(p)?weightLength(p.z)+" (P/T o P/L, desde 1 año).":"No evaluable: falta P/T o P/L válido.";
-    const notes=["Criterios orientativos MINSAL 2021, tablas II-32, II-33 e II-35. No constituyen diagnóstico nutricional integrado.","Los Z se calculan con edad exacta en días, no con la aproximación mensual del registro manual MINSAL.","El IMC/E es complementario OMS en esta edad, no el indicador primario MINSAL."];
+    const notes=["Calificación nutricional orientativa principal MINSAL 2021 (II-32, II-33, II-35), con comparación OMS: ambas interpretan el mismo Z obtenido de la referencia OMS 2006.","OMS: cuadro Growth problems de Infant and young child feeding counselling (p. 35). PCe/E se expresa por posición en la referencia, no como diagnóstico OMS.","Los Z se calculan con edad exacta en días y la clasificación usa Z a dos decimales, no la aproximación mensual del registro manual MINSAL.","El IMC/E es complementario OMS en esta edad, no el indicador primario MINSAL.","La aplicación no evalúa edema ni retención de líquidos: si están presentes, los indicadores dependientes del peso y el resumen nutricional no se deben interpretar. Confirmar clínicamente antes de utilizar los resultados."];
     if(h.value!==null&&h.reason!=="Sin conversión")notes.push(h.reason);
     if(a>=3*365)notes.push("El control rutinario de PCe según MINSAL se realiza hasta los tres años; después es complementario si se dispone de la medición.");
     if(valid(hc)&&hc.z>=2)notes.push("Para PCe alto MINSAL requiere interpretar con edad equivalente a la talla mediana. Este ajuste especial no está automatizado; requiere revisión profesional.");
     return {items:rows,summary,notes,standardHeight:h};
   }
-  const api={files,meta,policy,parseTable,validateTables,loadTables,date,addDays,addMonths,daysBetween,ageLabel,calendarLabel,classifyPreterm,ageDetails,params,rawZ,lmsValue,percentile,round2,standardHeight,result,evaluate,MONTH,MAX_AGE};
+  const api={files,meta,policy,parseTable,validateTables,loadTables,date,addDays,addMonths,daysBetween,ageLabel,calendarLabel,birthCondition,classifyPreterm,ageDetails,params,rawZ,lmsValue,percentile,round2,standardHeight,result,minsalClassification,whoClassification,evaluate,MONTH,MAX_AGE};
   if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.Growth=api;
 })(typeof globalThis!=="undefined"?globalThis:this);

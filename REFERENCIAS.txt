@@ -1,4 +1,4 @@
-# Referencias clínicas y algoritmos — versión de desarrollo 0.2
+# Referencias clínicas y algoritmos — versión de desarrollo 0.3.0
 **NO VALIDADA CLÍNICAMENTE.** No usar para decisiones asistenciales ni entrega clínica a familias hasta revisión independiente. No es una aplicación de la OMS ni del Ministerio de Salud.
 
 ## 1. Tablas oficiales OMS 2006
@@ -15,7 +15,7 @@ Origen: https://github.com/WorldHealthOrganization/anthro/tree/master/data-raw/g
 
 Ambos sexos; 17.020 registros LMS. Conversión peso g a kg. Edad en días exactos usando UTC para evitar desfases por horario de verano. L, M, S son los parámetros de la transformación Box-Cox; se calcula Z = ((y/M)^L − 1)/(L×S), o log(y/M)/S si L=0. Para P/E, P/L, P/T e IMC/E se utiliza la prolongación lineal fuera de ±3 según WHO anthro. Para T/E y PCe/E se usa el Z no ajustado. P/L y P/T: interpolación lineal de L,M,S entre décimas de centímetro cuando sea necesaria. No se extrapolan tablas. El percentil deriva de la función de distribución normal de Z; no se obtiene leyendo un gráfico. Se reporta a una decimal y como <0,1 o >99,9 en extremos. Clasificación y flags usan el Z redondeado a dos decimales (como la implementación R). No se infieren diagnósticos de los flags.
 
-Longitud/talla: antes de 731 días corresponde longitud; desde 731 días talla. Si se mide en posición distinta, se corrige +0,7 o −0,7 cm. En menores de 9 meses informados como de pie, se solicita nueva medición y se bloquean los índices dependientes de talla: medida conservadora de control de calidad; la implementación WHO anthro maneja esa entrada como posición no confirmada. IMC = kg/(m²) usando longitud/talla estandarizada. Si no se descarta edema se bloquean los indicadores de peso (medida conservadora más estricta que el valor por defecto del paquete R).
+Longitud/talla: antes de 731 días corresponde longitud; desde 731 días talla. Si se mide en posición distinta, se corrige +0,7 o −0,7 cm. En menores de 9 meses informados como de pie, se solicita nueva medición y se bloquean los índices dependientes de talla: medida conservadora de control de calidad; la implementación WHO anthro maneja esa entrada como posición no confirmada. IMC = kg/(m²) usando longitud/talla estandarizada. En v0.2 se bloqueaban si no se descartaba edema; desde v0.3 se retiró el campo, por lo que los resultados relacionados con peso quedan condicionados a comprobación clínica de ausencia de edema.
 
 Flags WHO anthro: P/E Z <−6 o >5; T/E |Z|>6; P/L o P/T |Z|>5; PCe/E e IMC/E |Z|>5. No se clasifica una medición marcada. Se permite graficar el dato señalado con advertencia. El cálculo no depende de APIs ni de conexiones externas.
 Fuentes del algoritmo en archivos OMS-*.R (copia de código de referencia GPL-3). Ver https://github.com/WorldHealthOrganization/anthro/blob/master/R/z-score-helper.R y https://github.com/WorldHealthOrganization/anthro/blob/master/R/z-score-weight-for-lenhei.R.
@@ -44,3 +44,12 @@ EG al nacer en semanas completas y días; FPP = nacimiento + (280 − EG en día
 
 ## 4. Alcance y limitaciones
 El paquete WHO anthro de referencia calcula para edades menores de 60 meses; esta versión se limita a 0–1826 días. No cubre el intervalo adicional hasta 5 años + 29 días de la norma nacional. Las pruebas automatizadas incluyen coincidencia con valores esperados publicados por el paquete R, consistencia de datos y controles de entrada; **aún falta la comparación contra el software WHO Anthro de escritorio en un conjunto amplio e independiente**, la revisión de MINSAL vigente y la validación clínica profesional. No presentar como validada. No guarda seguimiento longitudinal. No se almacena ninguna evaluación en disco por parte de la app. La descarga del PDF genera un archivo local bajo control de la persona usuaria.
+
+
+## Actualización v0.3.0: comparación clínica separada
+- Referencia numérica: las seis tablas LMS OMS 2006 permanecen sin cambios. No existen dos Z independientes en esta implementación.
+- MINSAL 2021, tablas II-32, II-33 y II-35: criterio primario, incluso cuando OMS posee cortes diferentes. Por debajo del año, el déficit se califica por P/E; si P/T o P/L alcanza +1 DE, prima ese indicador. Desde 1 año, prima P/T o P/L. IMC/E se presenta como complemento OMS, no como calificación nutricional MINSAL del rango.
+- OMS: Infant and young child feeding counselling: an integrated course, course handouts, p. 35 (Growth problems chart): https://iris.who.int/bitstream/handle/10665/346568/WHO-HEP-NFS-21.41-eng.pdf ; comparaciones estrictas por encima o por debajo de sus cortes. PCe/E: ese cuadro no aporta una calificación clínica, se describe únicamente su posición en el estándar OMS.
+- Condición de nacimiento por edad gestacional: prematuro <37 semanas completas; término desde 37 a <42; postérmino desde 42 completas. Fuente OMS ICD 11 Reference Guide, sección 2.25.4.3: https://icdcdn.who.int/icd11referenceguide/en-2025-01/refguide.pdf ; OMS prematuridad: https://www.who.int/news-room/fact-sheets/detail/preterm-birth/
+- Se eliminó el selector de edema por solicitud de la usuaria. En el resultado y PDF se conserva la limitación de que la aplicación no lo evalúa; los resultados dependientes del peso requieren verificar ausencia de edema/retención de líquidos.
+- MINSAL y OMS se comparan con el Z mostrado, redondeado a dos decimales. Verificar el criterio de redondeo en la validación independiente.

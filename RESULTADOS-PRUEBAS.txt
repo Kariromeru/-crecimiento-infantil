@@ -19,4 +19,14 @@ PASS Nacido a término sin corrección
 PASS Edema bloquea puntajes dependientes de peso
 PASS Datos faltantes no inventan medidas
 PASS CDF normal valor central
-21 pruebas aprobadas.
+PASS Condición de nacimiento automática en puntos de corte 36+6, 37+0, 41+6, 42+0
+PASS Postérmino usa edad cronológica
+PASS MINSAL P/T respeta límites inclusivos ±1 y ±2
+PASS OMS P/T respeta límites estrictos de cuadro clínico
+PASS T/E OMS y MINSAL distinguen el límite de -2
+PASS Menores de un año: P/T deficitario es complementario y no sustituye P/E
+PASS IMC/E complementario nacional, interpretación OMS disponible
+PASS PCe OMS describe posición; MINSAL requiere confirmar macrocefalia
+PASS Sin campo edema calcula de forma condicionada a revisión clínica
+PASS HTML sin selector de condición o edema, con condición calculada
+31 pruebas aprobadas.

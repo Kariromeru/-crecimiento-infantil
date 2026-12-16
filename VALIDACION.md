@@ -1,6 +1,6 @@
-# Validación, 16/12/2026 — actualización de estructura 0.2.1
+# Validación, 16/12/2026 — actualización 0.3.0
 ## Resultados ejecutados
-- 21 pruebas automatizadas del motor, incluidas cuatro comprobaciones de valores/casos publicados en los tests oficiales de WHO anthro, ambos sexos, edades variadas, límites, prolongación lineal, mediana, prematuridad, edema y ausencia de datos: aprobadas. Ver RESULTADOS-PRUEBAS.txt.
+- 31 pruebas automatizadas del motor, incluidas cuatro comprobaciones de valores/casos publicados en los tests oficiales de WHO anthro, ambos sexos, edades variadas, límites, prolongación lineal, mediana, prematuridad, edema y ausencia de datos: aprobadas. Ver RESULTADOS-PRUEBAS.txt.
 - Comprobación de igualdad por hash Git de las 6 tablas originales: aprobada.
 - Verificación de iconos, manifest relativo a la subcarpeta GitHub Pages y precarga de los recursos: aprobada. Simulación del Service Worker y respuestas sin conexión sobre archivos locales: aprobada (no equivale a una prueba real de navegador). Ver RESULTADOS-PWA.txt.
 - Prueba de generación de cinco gráficas y PDF, caso ficticio: aprobada mediante canvas compatible con Node. PDF de 4 páginas A4: abierto, extraído el texto y revisado visualmente. Ver RESULTADOS-PDF.txt.
@@ -15,3 +15,6 @@
 - Revisar seguridad, prueba de salida/retroceso del navegador, permisos y manejo de informes bajo control del usuario.
 
 **Estado: desarrollo y pruebas técnicas parciales. No afirmar validación clínica ni instalación física verificada.**
+
+## Actualización v0.3.0
+Se añadieron pruebas de límites MINSAL/OMS, derivación automática de la condición gestacional (36+6, 37+0, 41+6, 42+0), PCe, IMC, requisito de edad gestacional, ausencia de selector de edema y generación PDF con ambas interpretaciones. El contraste clínico independiente y las pruebas físicas Android siguen pendientes.

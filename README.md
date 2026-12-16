@@ -1,4 +1,4 @@
-# Crecimiento Infantil | Matrona Karina Romero — 0.2.1 de desarrollo
+# Crecimiento Infantil | Matrona Karina Romero — 0.3.0 de desarrollo
 Herramienta de apoyo antropométrico infantil en HTML, CSS y JavaScript, sin dependencias externas. **No validada clínicamente.**
 
 ## Publicar en tu repositorio actual (GitHub Pages)
@@ -18,7 +18,7 @@ Herramienta de apoyo antropométrico infantil en HTML, CSS y JavaScript, sin dep
 
 ## Uso para pruebas
 - Selecciona sexo, fechas y condición de nacimiento. Prematuridad requiere edad gestacional completa y peso al nacer.
-- Registra mediciones y postura, indica si se descartó edema. Se permiten datos antropométricos parciales.
+- Registra mediciones y postura. Se permiten datos antropométricos parciales; confirma clínicamente ausencia de edema antes de interpretar indicadores dependientes del peso.
 - Calcula. Revisa alertas, edad utilizada, Z, percentiles, clasificación orientativa y curvas.
 - Opcional: añade observaciones sin datos identificatorios y pulsa Descargar PDF. Los documentos llevan aviso de versión no validada.
 - Limpiar evaluación elimina campos y resultados. Cerrar o abandonar la página limpia cuando el navegador informa la salida. No hay datos en localStorage, IndexedDB, cookies, URL ni servidores.
@@ -36,3 +36,6 @@ Código fuente completo de la versión de desarrollo; tablas originales WHO anth
 
 ## Cambio v0.2.1
 Se aplanó la estructura para que GitHub Upload files cargue todos los recursos incluso cuando no admite arrastrar carpetas. Las tablas oficiales no se han modificado y los cálculos son idénticos. El Service Worker usa caché 0.2.1.
+
+## Cambio v0.3.0
+Condición al nacer automática desde edad gestacional, se eliminó el selector de edema (se mantiene advertencia de interpretación), una sola edad corregida y dos interpretaciones separadas, MINSAL principal y OMS comparativa, a partir del mismo Z. El PDF incluye ambos criterios.
