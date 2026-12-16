@@ -1,5 +1,5 @@
 const PREFIX="karina-crecimiento-";
-const CACHE=PREFIX+"0.3.0";
+const CACHE=PREFIX+"0.4.0";
 const FILES=["./","./index.html","./styles.css","./engine.js","./charts.js","./report.js","./app.js","./manifest.webmanifest","./icon-192.png","./icon-512.png","./icon-maskable-512.png","./weianthro.txt","./lenanthro.txt","./hcanthro.txt","./wflanthro.txt","./wfhanthro.txt","./bmianthro.txt","./REFERENCIAS.txt"];
 const urls=new Set(FILES.map(f=>new URL(f,self.registration.scope).href));
 self.addEventListener("install",event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE);await cache.addAll(FILES.map(f=>new Request(new URL(f,self.registration.scope),{cache:"reload"})));await self.skipWaiting();})()));

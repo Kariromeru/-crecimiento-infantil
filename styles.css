@@ -30,3 +30,44 @@ footer{color:var(--muted);font-size:12px;padding:10px 3px}footer p{margin:8px 0}
 .comparison .who-secondary{background:#eef4ed;color:#33563b;border:1px solid #c6dbc4}
 .criteria-label{font-size:11px;letter-spacing:.035em;font-weight:700;text-transform:uppercase}
 .comparison strong{font-size:14px;font-weight:650}
+
+/* Vista de tablet: navegación persistente y cada indicador junto a su curva. */
+main{max-width:1200px;padding:20px 24px 38px}
+.intro .tagline{font-size:clamp(18px,2.5vw,23px)}
+.app-tabs{display:grid;grid-template-columns:1fr 1.25fr 1.35fr;gap:6px;position:sticky;top:0;z-index:10;background:#fbf8f7;padding:10px 0 8px;border-bottom:1px solid var(--line);scroll-margin-top:0}
+.app-tabs button{background:#fff;border:1px solid #e5d3d8;border-radius:11px;min-height:52px;padding:9px 10px;color:var(--berry);font:inherit;font-size:14px;font-weight:720;cursor:pointer;line-height:1.28;text-align:center;transition:background .15s}
+.app-tabs button[aria-selected="true"]{color:#fff;border-color:var(--berry);background:var(--berry);box-shadow:0 3px 10px #8e485f23}
+[role="tabpanel"]{padding-top:5px;min-width:0;scroll-margin-top:85px}
+.empty-state{padding:34px 22px;text-align:center}.empty-state p{color:var(--muted);margin:12px 0 18px}
+.form-errors{background:#fff0ef;color:#873c36;border:1px solid #f0c9c5;padding:14px 16px;border-radius:12px;margin-top:15px;scroll-margin-top:85px}
+.form-errors ul{padding-left:20px;margin:6px 0 0}
+.results-panel{padding:20px}.paired-grid{grid-template-columns:1fr;gap:14px}
+.result-pair{display:grid;grid-template-columns:1fr;gap:14px;border:1px solid var(--line);border-radius:15px;padding:15px;background:#fff;min-width:0}
+.result-pair .indicator{border:0;padding:0;min-width:0}
+.result-pair .indicator h3{font-size:17px;margin-bottom:5px}
+.result-pair .metrics{gap:25px;margin:13px 0}
+.result-pair .chart-card{min-width:0;padding:10px;border-color:#e6dcde;background:#fff}
+.result-pair .chart-card canvas{max-height:none;width:100%;height:auto}
+.result-pair .chart-unavailable{display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:14px;min-height:140px;text-align:center}
+.result-actions{justify-content:space-between}
+.family-hero{padding:25px;background:#fff}
+.family-hero-heading{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.family-hero-heading img{border-radius:14px;flex-shrink:0}.family-hero-heading h2{font-size:clamp(21px,2.8vw,29px);color:var(--berry);line-height:1.25}
+.family-hero-heading p{margin:6px 0 0;color:var(--muted);font-size:13px}
+.family-hero>p{margin:13px 0;font-size:16px;color:var(--ink)}
+.family-overview{background:var(--ivory);border-left:4px solid var(--rose);border-radius:12px;padding:15px 17px;margin-top:16px}
+.family-overview h3{color:#593443;font-size:17px;margin:0 0 6px}.family-overview p{margin:0;font-size:16px;line-height:1.55}
+.family-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:15px 0}
+.family-card{padding:18px;margin:0;min-width:0}
+.family-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.family-card h3{margin:0;font-size:16px;color:var(--berry);line-height:1.3}
+.family-value{font-size:15px;color:#593443;white-space:normal}
+.family-description{margin:10px 0;color:var(--muted);font-size:14px}
+.family-finding{margin:0;border-radius:9px;padding:11px 12px;font-size:15px;line-height:1.5;background:#f5f0f0;color:var(--ink)}
+.family-finding.within{background:#edf3ee;color:#355842}
+.family-finding.review{background:#fbf1e5;color:#65481f}
+.family-explain h2{color:var(--berry)}.family-explain p{font-size:16px;margin-bottom:0}
+@media(min-width:900px){.result-pair{grid-template-columns:minmax(265px,.82fr) minmax(0,1.25fr);align-items:center;gap:20px;padding:19px}.result-pair .chart-card{border:0;padding:4px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.app-tabs button{min-height:56px;font-size:15px}}
+@media(min-width:680px) and (max-width:899px){.result-pair .comparison{grid-template-columns:1fr 1fr}.app-tabs button{font-size:14px}.result-pair .chart-card{padding:12px}}
+@media(max-width:679px){main{padding:14px 12px 30px}.app-tabs{padding:6px 0;gap:4px}.app-tabs button{font-size:12px;padding:8px 4px;min-height:48px}.results-panel{padding:12px}.result-pair{padding:12px;gap:10px}.family-grid{grid-template-columns:1fr}.family-hero{padding:17px}.family-card{padding:15px}.family-hero-heading img{width:48px;height:48px}}
+@media(prefers-reduced-motion:reduce){.app-tabs button{transition:none}}

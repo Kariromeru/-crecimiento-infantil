@@ -1,4 +1,4 @@
-# Crecimiento Infantil | Matrona Karina Romero — 0.3.0 de desarrollo
+# Crecimiento Infantil | Matrona Karina Romero — 0.4.0 de desarrollo
 Herramienta de apoyo antropométrico infantil en HTML, CSS y JavaScript, sin dependencias externas. **No validada clínicamente.**
 
 ## Publicar en tu repositorio actual (GitHub Pages)
@@ -39,3 +39,8 @@ Se aplanó la estructura para que GitHub Upload files cargue todos los recursos 
 
 ## Cambio v0.3.0
 Condición al nacer automática desde edad gestacional, se eliminó el selector de edema (se mantiene advertencia de interpretación), una sola edad corregida y dos interpretaciones separadas, MINSAL principal y OMS comparativa, a partir del mismo Z. El PDF incluye ambos criterios.
+
+## Cambio v0.4.0
+Navegación de tres pestañas internas: Datos, Resultados y curvas, Resumen para la familia. La fecha probable de parto se presenta dd/mm/aaaa. El PDF incluye una sección de explicación familiar como borrador. Al editar datos los resultados anteriores se limpian, para evitar mezclar evaluaciones.
+
+Prueba adicional de interacción simulada: `node test-ui.js`. Para verificar el diseño real y la instalación en Android, ejecutar también las pruebas de navegador y comprobar en tablet.

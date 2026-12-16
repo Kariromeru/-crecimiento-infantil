@@ -21,7 +21,14 @@
     <div id="installHelp" class="notice hidden" role="status"></div>
     <div class="notice warning"><strong>Versión de desarrollo · Validación clínica pendiente</strong><p>Resultados de referencia para revisión y pruebas. No utilizar para decisiones asistenciales ni como diagnóstico integrado hasta completar la validación independiente.</p></div>
   </section>
+  <nav class="app-tabs" role="tablist" aria-label="Secciones de la evaluación">
+    <button type="button" id="tab-input" role="tab" aria-controls="pane-input" aria-selected="true">Datos</button>
+    <button type="button" id="tab-results" role="tab" aria-controls="pane-results" aria-selected="false" tabindex="-1">Resultados y curvas</button>
+    <button type="button" id="tab-family" role="tab" aria-controls="pane-family" aria-selected="false" tabindex="-1">Resumen para la familia</button>
+  </nav>
+  <section id="pane-input" role="tabpanel" aria-labelledby="tab-input">
   <form id="assessment" autocomplete="off" novalidate>
+    <div id="formErrors" class="form-errors hidden" role="alert"></div>
     <section class="panel"><div class="section-heading"><div><h2>Identificación mínima</h2><p>Sin nombre, RUT ni otros datos identificatorios obligatorios.</p></div></div>
       <div class="grid">
         <label>Sexo de referencia<select id="sex" required><option value="">Seleccionar</option><option value="F">Femenino</option><option value="M">Masculino</option></select></label>
@@ -50,18 +57,39 @@
     </section>
     <div class="actions"><button id="calculate" class="primary" type="submit" disabled>Calcular evaluación</button><button class="secondary" id="clearBtn" type="button">Limpiar evaluación</button></div>
   </form>
+  </section>
+  <section id="pane-results" role="tabpanel" aria-labelledby="tab-results" class="hidden">
+  <div id="resultsEmpty" class="panel empty-state">
+    <h2>Resultados de la evaluación</h2><p>Completa los datos y pulsa Calcular evaluación para ver los indicadores y sus curvas.</p>
+    <button type="button" class="primary" id="goInput">Ingresar datos</button>
+  </div>
   <section id="results" class="hidden" aria-live="polite">
-    <div class="panel"><div class="section-heading"><div><h2>Resumen de evaluación</h2><p>Los resultados se mantienen solo en memoria.</p></div></div>
+    <div class="panel"><div class="section-heading"><div><h2>Resultados de la evaluación</h2><p>Los resultados se mantienen solo en memoria.</p></div></div>
       <div id="messages"></div><div id="ageResults" class="age-grid"></div>
       <div id="summary" class="notice hidden"></div>
     </div>
     <section id="clinical" class="hidden">
-      <div class="panel"><h2>Indicadores antropométricos</h2><p class="helper">El puntaje Z y percentil se calculan con las tablas OMS 2006. La clasificación principal usa MINSAL 2021 y se muestra por separado la comparación OMS.</p><div id="indicatorResults" class="indicator-grid"></div><div id="clinicalNotes" class="helper"></div></div>
-      <div class="panel"><h2>Curvas de crecimiento</h2><p class="helper">Líneas de puntajes Z; el punto muestra la medición de esta evaluación.</p><div id="charts" class="chart-grid"></div></div>
+      <div class="panel results-panel"><h2>Indicadores y curvas de crecimiento</h2><p class="helper">Cada indicador incluye su curva de referencia OMS 2006. El punto corresponde a la medición de hoy. Clasificación MINSAL principal y comparación OMS.</p><div id="indicatorResults" class="indicator-grid paired-grid"></div><div id="clinicalNotes" class="helper"></div></div>
     </section>
+    <div class="actions result-actions"><button class="secondary" type="button" id="editInput">Volver a los datos</button><button class="primary" type="button" id="goFamily">Ver resumen para la familia</button></div>
     <section class="panel"><h2>Informe de revisión</h2><p class="helper">Será descargado únicamente cuando lo solicites. El archivo queda bajo tu control y no se envía a ningún servidor.</p>
       <label>Observaciones profesionales (opcional)<textarea id="observations" maxlength="1200" rows="4" placeholder="No incluir identificadores personales."></textarea></label>
       <div class="actions"><button class="primary" id="pdfBtn" type="button" disabled>Descargar PDF</button></div><p class="helper" id="pdfStatus" role="status"></p>
+    </section>
+  </section>
+  </section>
+  <section id="pane-family" role="tabpanel" aria-labelledby="tab-family" class="hidden">
+    <div id="familyEmpty" class="panel empty-state"><h2>Resumen para la familia</h2><p>Completa una evaluación para ver una explicación en lenguaje sencillo.</p><button type="button" class="primary" id="familyToInput">Ingresar datos</button></div>
+    <section id="familyContent" class="hidden" aria-live="polite">
+      <div class="family-hero panel">
+        <div class="family-hero-heading"><div><h2>Cómo está creciendo tu hijo o hija</h2><p id="familyDate"></p></div><img src="./icon-192.png" alt="" width="64" height="64"></div>
+        <p id="familyAge"></p><p id="familyCorrection"></p>
+        <div class="family-overview"><h3>¿Qué nos dice esta evaluación?</h3><p id="familyOverview"></p></div>
+      </div>
+      <div id="familyItems" class="family-grid"></div>
+      <section class="panel family-explain"><h2>¿Qué significan las curvas de crecimiento?</h2><p id="familyMeaning"></p></section>
+      <div class="notice warning" id="familyCaution"></div>
+      <div class="actions"><button class="secondary" type="button" id="familyToResults">Volver a resultados</button></div>
     </section>
   </section>
   <details class="panel sources"><summary>Referencias, alcance y privacidad</summary>
@@ -69,7 +97,7 @@
     <p>No se han incorporado las curvas intrauterinas nacionales Alarcón–Pittaluga, ni referencias Fenton o INTERGROWTH-21st. No se calcula fuera del rango de las tablas disponibles.</p>
     <p>Sin cuentas, cookies, datos persistentes, analítica ni base de datos. El caché contiene solo archivos estáticos. Los campos y resultados se limpian al salir cuando el navegador lo permite; los archivos PDF guardados permanecen bajo tu control.</p>
   </details>
-  <footer>Crecimiento Infantil · Matrona Karina Romero · versión 0.3.0 de desarrollo</footer>
+  <footer>Crecimiento Infantil · Matrona Karina Romero · versión 0.4.0 de desarrollo</footer>
 </main>
 <script src="./engine.js" defer></script><script src="./charts.js" defer></script><script src="./report.js" defer></script><script src="./app.js" defer></script>
 </body>

@@ -193,6 +193,58 @@
     if(valid(hc)&&hc.z>=2)notes.push("Para PCe alto MINSAL requiere interpretar con edad equivalente a la talla mediana. Este ajuste especial no está automatizado; requiere revisión profesional.");
     return {items:rows,summary,notes,standardHeight:h};
   }
-  const api={files,meta,policy,parseTable,validateTables,loadTables,date,addDays,addMonths,daysBetween,ageLabel,calendarLabel,birthCondition,classifyPreterm,ageDetails,params,rawZ,lmsValue,percentile,round2,standardHeight,result,minsalClassification,whoClassification,evaluate,MONTH,MAX_AGE};
+  // Presentation-only helpers: calculation dates remain ISO/UTC.
+  function formatDateCL(value){
+    const d=date(value);
+    return d?String(d.getUTCDate()).padStart(2,"0")+"/"+String(d.getUTCMonth()+1).padStart(2,"0")+"/"+d.getUTCFullYear():"—";
+  }
+  function familyAge(label){
+    const m=/^(\d+) a (\d+) m (\d+) d$/.exec(label||"");
+    if(!m)return "Aún no llega a su fecha probable de parto";
+    const n=m.slice(1).map(Number);
+    const parts=n.map((v,i)=>v? v+" "+([["año","años"],["mes","meses"],["día","días"]][i][v===1?0:1]):null).filter(Boolean);
+    return parts.length?parts.join(", "):"0 días";
+  }
+  function familySummary(input,ages,evaluation){
+    const dateLabel=formatDateCL(input.evalDate);
+    const context="La edad desde su nacimiento es de "+familyAge(ages.chronoLabel)+".";
+    const correction=input.condition==="preterm"?(ages.mode==="corregida"?"Como nació antes de tiempo, para comparar su crecimiento usamos una edad ajustada de "+familyAge(ages.correctedLabel)+", calculada desde la fecha en que se esperaba su nacimiento.":ages.pma<280?"Nació antes de tiempo y aún no ha llegado a su fecha probable de parto. Se necesita una referencia especial de crecimiento.":ages.blocked?"Nació antes de tiempo; esta evaluación necesita revisión profesional antes de comparar su crecimiento.":"Nació antes de tiempo; para estas curvas ya corresponde usar la edad desde el nacimiento."):"Para comparar su crecimiento se utiliza la edad desde el nacimiento.";
+    const items=[];
+    if(ages.blocked||!evaluation.items.length)return {date:dateLabel,context,correction,overview:"Aún no es posible comparar estas mediciones con las curvas disponibles. La matrona debe revisar los antecedentes y utilizar la referencia correspondiente.",items,meaning:"Las curvas nos ayudan a comparar el crecimiento con un patrón de referencia. Cada niño o niña crece a su propio ritmo; una medición aislada no muestra cómo ha ido creciendo.",caution:"Este resumen es un borrador informativo pendiente de validación. No reemplaza la evaluación de salud ni debe entregarse a familias para decisiones clínicas."};
+    const by=Object.fromEntries(evaluation.items.map(r=>[r.key,r]));
+    const pw=by.WFL||by.WFH, primary=ages.underOne?(valid(pw)&&pw.z>=1?pw:valid(pw)&&valid(by.WFA)?by.WFA:null):valid(pw)?pw:null;
+    let overview="No hay suficientes mediciones válidas para hacer una comparación nutricional completa. Podemos revisar lo que sí se pudo medir.";
+    if(primary){
+      if(primary.key==="WFA"&&primary.z>=1)overview="El peso para su edad está por encima del centro del rango; para comprenderlo es necesario revisar cómo se relaciona con su estatura y con su crecimiento previo.";
+      else if(primary.z<=-2)overview="En esta medición, el indicador de peso está por debajo del rango de referencia que utiliza el Ministerio de Salud. Conviene que la matrona confirme la medición y la revise junto con su historia de crecimiento.";
+      else if(primary.z<=-1)overview="En esta medición, el indicador de peso se encuentra en una zona baja de referencia. La matrona podrá revisar cómo ha ido creciendo en controles anteriores.";
+      else if(primary.z>=1)overview="En esta medición, el peso en relación con su estatura está por encima del rango de referencia que utiliza el Ministerio de Salud. La matrona lo interpretará junto con los otros datos de crecimiento.";
+      else overview="En esta medición, el indicador de peso que utiliza el Ministerio de Salud está dentro del rango de referencia. Esto no reemplaza la revisión de su salud ni de cómo ha crecido a lo largo del tiempo.";
+    }
+    const titles={WFA:"Peso según su edad",HFA:"Estatura según su edad",WFL:"Peso en relación con su estatura",WFH:"Peso en relación con su estatura",HCFA:"Tamaño de su cabeza",BMI:"Relación entre peso y estatura (IMC)"};
+    const meanings={WFA:"Compara cuánto pesa con niños y niñas de la misma edad. Por sí solo no determina exceso de peso.",HFA:"Compara su estatura o longitud con la que se observa habitualmente a su edad.",WFL:"Ayuda a comprender si su peso guarda relación con su longitud.",WFH:"Ayuda a comprender si su peso guarda relación con su estatura.",HCFA:"Es la medida alrededor de la cabeza y ayuda a observar su crecimiento.",BMI:"Relaciona el peso con la estatura. En esta etapa se usa como información complementaria."};
+    for(const r of evaluation.items){
+      let finding,tone="neutral";
+      if(r.z===null||r.flag){finding="No se dispone de una comparación válida para esta medición. Necesita revisión profesional.";tone="review";}
+      else if(r.key==="HCFA"){
+        if(r.z<=-2||r.z>=2){finding="La medida está "+(r.z<=-2?"por debajo":"por encima")+" del rango de referencia. La matrona debe verificarla"+(r.z>=2?" y considerar su estatura":"")+".";
+          tone="review";
+        }else{finding="La medida se encuentra dentro del rango de referencia en esta evaluación.";tone="within";}
+      }else if(r.key==="BMI"){
+        if(r.z< -2||r.z>1){finding="La relación entre peso y estatura está "+(r.z< -2?"en una zona baja":"en una zona alta")+" de la referencia OMS. Se interpreta como un dato complementario.";tone="review";}
+        else{finding="Se encuentra dentro de la franja de referencia OMS para este indicador complementario.";tone="within";}
+      }else if(r.key==="WFA"&&r.z>=1){
+        finding="Su peso está por encima del centro de la referencia para su edad. Para entenderlo también debemos mirar su estatura.";tone="neutral";
+      }else if(r.z<=-1){
+        finding=r.z<=-2?"La medición está en una zona baja de la referencia. Conviene confirmar el dato y revisar su crecimiento previo.":"La medición está en la parte baja de la referencia. Es importante observar cómo cambia en cada control.";tone="review";
+      }else if(r.z>=1){
+        finding=r.z>=2?"La medición está en una zona alta de referencia. La matrona debe interpretarla junto con su crecimiento previo y sus antecedentes.":"La medición está en la parte alta de la referencia. La interpretamos junto con las demás mediciones.";tone=r.key==="HFA"&&r.z<2?"neutral":"review";
+      }else{finding="En esta medición se encuentra dentro del rango de referencia.";tone="within";}
+      const measure=r.y==null?"Medición no ingresada":(r.y.toLocaleString("es-CL",{minimumFractionDigits:r.unit==="cm"?1:2,maximumFractionDigits:r.unit==="cm"?1:2})+" "+r.unit);
+      items.push({title:titles[r.key]||r.label,measure,meaning:meanings[r.key]||"",finding,tone});
+    }
+    return {date:dateLabel,context,correction,overview,items,meaning:"Los gráficos comparan la medición de hoy con una referencia de crecimiento. El punto indica dónde se ubica; las líneas no son metas que deba alcanzar exactamente. Importa observar su propia evolución a lo largo de los controles, no solo un número.",caution:"Este resumen es informativo y está pendiente de validación clínica. No reemplaza el control de salud, ni se deben entregar sus resultados a familias para decisiones clínicas. Si existe edema o retención de líquidos, los resultados de peso necesitan revisión."};
+  }
+  const api={files,meta,policy,parseTable,validateTables,loadTables,date,addDays,addMonths,daysBetween,ageLabel,calendarLabel,birthCondition,classifyPreterm,ageDetails,params,rawZ,lmsValue,percentile,round2,standardHeight,result,minsalClassification,whoClassification,evaluate,formatDateCL,familyAge,familySummary,MONTH,MAX_AGE};
   if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.Growth=api;
 })(typeof globalThis!=="undefined"?globalThis:this);

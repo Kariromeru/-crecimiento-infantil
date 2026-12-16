@@ -29,4 +29,8 @@ PASS IMC/E complementario nacional, interpretación OMS disponible
 PASS PCe OMS describe posición; MINSAL requiere confirmar macrocefalia
 PASS Sin campo edema calcula de forma condicionada a revisión clínica
 PASS HTML sin selector de condición o edema, con condición calculada
-31 pruebas aprobadas.
+PASS FPP UI y PDF dd/mm/aaaa, sin afectar fecha interna UTC
+PASS Resumen para familia contiene significado y valores sin emitir diagnóstico
+PASS Resumen prematuro con corrección explica edad y bloquea si aún no cumple 40 semanas
+PASS Resumen incompleto evita calificación tranquilizadora como conclusión
+35 pruebas aprobadas.

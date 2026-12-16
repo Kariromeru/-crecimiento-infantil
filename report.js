@@ -36,10 +36,10 @@
     page("Informe antropométrico - desarrollo");
     rect(40,y-12,W-80,31,rgb.pale);text(48,y,"Validación clínica pendiente. No utilizar como diagnóstico ni para decisiones",10,true,rgb.berry);text(48,y+13,"asistenciales o entrega clínica a familias hasta completar la validación.",10,true,rgb.berry);y+=37;
     const i=state.input,a=state.ages,e=state.evaluation;
-    line("Evaluación: "+i.evalDate+" | Sexo de referencia: "+(i.sex==="F"?"femenino":"masculino"));
-    line("Nacimiento: "+i.dob+" | Edad cronológica: "+a.chronoLabel+" ("+a.chrono+" días)");
+    line("Evaluación: "+root.Growth.formatDateCL(i.evalDate)+" | Sexo de referencia: "+(i.sex==="F"?"femenino":"masculino"));
+    line("Nacimiento: "+root.Growth.formatDateCL(i.dob)+" | Edad cronológica: "+a.chronoLabel+" ("+a.chrono+" días)");
     line("Edad utilizada en curvas: "+(a.blocked?"no aplicable":a.mode));
-    if(a.pma!==undefined){line("Postmenstrual: "+root.Growth.ageLabel(a.pma)+" | Corregida: "+a.correctedLabel);line("Prematuridad: "+a.category+" | FPP estimada: "+a.due);line("Gestación al nacer: "+i.gw+"+"+i.gd+" semanas | Peso al nacer: "+i.bw+" g");}
+    if(a.pma!==undefined){line("Postmenstrual: "+root.Growth.ageLabel(a.pma)+" | Corregida: "+a.correctedLabel);line("Prematuridad: "+a.category+" | Fecha probable de parto: "+root.Growth.formatDateCL(a.due));line("Gestación al nacer: "+i.gw+"+"+i.gd+" semanas | Peso al nacer: "+i.bw+" g");}
     else line("Condición de nacimiento: "+root.Growth.birthCondition(i.gw,i.gd).label+" | Edad gestacional: "+(i.gw??"--")+"+"+(i.gd??"--")+" | Peso al nacer: "+(i.bw??"--")+" g");
     heading("Mediciones");
     line("Peso "+(i.weight??"--")+" g | Longitud/talla "+(i.height??"--")+" cm | PCe "+(i.hc??"--")+" cm");
@@ -61,6 +61,19 @@
     line("OMS Child Growth Standards 2006; tablas LMS oficiales WHO anthro (GPL-3). MINSAL Norma Técnica 2021: tablas II-30, II-32, II-33, II-35 y III-12.",false,10);
     for(const n of [...a.notes,...e.notes])line(n,false,10);
     line("No se almacenan datos en la aplicación. El PDF descargado queda bajo control de quien lo guarda.",false,10);
+    const family=state.family||root.Growth.familySummary(i,a,e);
+    page("Resumen para la familia - borrador");
+    line("Control del "+family.date,true);
+    line(family.context);line(family.correction);
+    heading("¿Qué nos dice esta evaluación?");
+    line(family.overview);
+    for(const item of family.items){
+      if(y>H-125)page("Resumen para la familia (continuación)");
+      heading(item.title+" | "+item.measure);
+      line(item.meaning,false,10,rgb.muted);line(item.finding);
+    }
+    heading("¿Qué significan las curvas?");
+    line(family.meaning);line(family.caution,false,10,rgb.muted);
     if(state.charts.length){
       for(let j=0;j<state.charts.length;j+=2){
         page("Curvas de crecimiento | OMS 2006");

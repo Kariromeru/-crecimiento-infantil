@@ -6,8 +6,44 @@
   $("dob").max=today();$("evalDate").max=today();$("evalDate").value=today();
   function setStatus(id,text,cls=""){const el=$(id);el.textContent=text;el.className="status "+cls;}
   function msg(text,kind="ok"){const el=document.createElement("div");el.className="message "+kind;el.textContent=text;$("messages").append(el);}
-  function clearOutput(){state=null;$("messages").replaceChildren();$("ageResults").replaceChildren();$("indicatorResults").replaceChildren();$("charts").replaceChildren();$("clinicalNotes").replaceChildren();$("clinical").classList.add("hidden");$("summary").classList.add("hidden");$("results").classList.add("hidden");$("observations").value="";$("pdfBtn").disabled=true;$("pdfStatus").textContent="";}
-  function reset(setToday=false){form.reset();$("dob").value="";$("evalDate").value=setToday?today():"";$("gaDays").value="";refreshCondition();clearOutput();}
+  const tabNames=["input","results","family"];
+  function openPane(name,focus=false,scroll=true){
+    if(!tabNames.includes(name))name="input";
+    for(const tab of tabNames){
+      const active=tab===name;
+      $("tab-"+tab).setAttribute("aria-selected",String(active));
+      $("tab-"+tab).tabIndex=active?0:-1;
+      $("pane-"+tab).classList.toggle("hidden",!active);
+    }
+    if(focus)$("tab-"+name).focus({preventScroll:true});
+    if(scroll)$("pane-"+name).scrollIntoView({block:"start",behavior:"auto"});
+  }
+  for(const name of tabNames){
+    const control=$("tab-"+name);
+    control.addEventListener("click",()=>openPane(name));
+    control.addEventListener("keydown",event=>{
+      const pos=tabNames.indexOf(name);
+      const next=event.key==="ArrowRight"?tabNames[(pos+1)%3]:event.key==="ArrowLeft"?tabNames[(pos+2)%3]:event.key==="Home"?"input":event.key==="End"?"family":null;
+      if(next){event.preventDefault();openPane(next,true);}
+    });
+  }
+  for(const [id,name] of [["goInput","input"],["editInput","input"],["goFamily","family"],["familyToInput","input"],["familyToResults","results"]])$(id).addEventListener("click",()=>openPane(name,true));
+  function clearFormErrors(){$("formErrors").replaceChildren();$("formErrors").classList.add("hidden");}
+  function showFormErrors(errors){
+    const box=$("formErrors");box.replaceChildren();
+    box.append(el("strong","","Revisa estos datos antes de calcular:"));
+    const list=el("ul");for(const error of errors)list.append(el("li","",error));box.append(list);
+    box.classList.remove("hidden");openPane("input",false,false);box.scrollIntoView({block:"center"});
+  }
+  function clearOutput(){
+    state=null;clearFormErrors();
+    for(const id of ["messages","ageResults","indicatorResults","clinicalNotes","familyItems"])$(id).replaceChildren();
+    for(const id of ["familyDate","familyAge","familyCorrection","familyOverview","familyMeaning","familyCaution"])$(id).textContent="";
+    for(const id of ["clinical","summary","results","familyContent"])$(id).classList.add("hidden");
+    for(const id of ["resultsEmpty","familyEmpty"])$(id).classList.remove("hidden");
+    $("observations").value="";$("pdfBtn").disabled=true;$("pdfStatus").textContent="";
+  }
+  function reset(setToday=false){form.reset();$("dob").value="";$("evalDate").value=setToday?today():"";$("gaDays").value="";refreshCondition();clearOutput();openPane("input",false,setToday);}
   const num=id=>$(id).value===""?null:Number($(id).value);
   function refreshCondition(){const c=G.birthCondition(num("gaWeeks"),num("gaDays"));$("conditionStatus").textContent=c.label;return c;}
   function card(label,value){const el=document.createElement("div"),l=document.createElement("small"),v=document.createElement("strong");el.className="age-card";l.textContent=label;v.textContent=value;el.append(l,v);$("ageResults").append(el);}
@@ -25,7 +61,7 @@
     comparison.append(main,who);block.append(metrics,comparison);
     if(r.reason)block.append(el("p","",r.reason));
     block.append(el("p","","Referencia de cálculo: OMS 2006"));
-    $("indicatorResults").append(block);
+    return block;
   }
   function readInput(){
     return {sex:$("sex").value,dob:$("dob").value,evalDate:$("evalDate").value,condition:refreshCondition().code,gw:num("gaWeeks"),gd:num("gaDays"),bw:num("birthWeight"),weight:num("weight"),height:num("height"),hc:num("hc"),position:$("position").value};
@@ -47,19 +83,19 @@
     if(i.weight===null&&i.height===null&&i.hc===null)errors.push("Ingresa al menos una medición antropométrica.");
     return {errors,d,ev};
   }
-  form.addEventListener("input",()=>{refreshCondition();if(state)clearOutput();});
+  form.addEventListener("input",()=>{refreshCondition();if(state)clearOutput();else clearFormErrors();});
   refreshCondition();
   form.addEventListener("submit",event=>{
     event.preventDefault();clearOutput();
-    if(!tables){msg("No están disponibles las tablas de referencia. Recarga con internet para completar la primera instalación.","error");$("results").classList.remove("hidden");return;}
+    if(!tables){showFormErrors(["No están disponibles las tablas de referencia. Recarga con internet para completar la primera instalación."]);return;}
     const input=readInput(),{errors,d,ev}=check(input);
-    $("results").classList.remove("hidden");
-    if(errors.length){errors.forEach(e=>msg(e,"error"));$("results").scrollIntoView({block:"start"});return;}
+    if(errors.length){showFormErrors(errors);return;}
+    $("results").classList.remove("hidden");$("resultsEmpty").classList.add("hidden");
     const ages=G.ageDetails(d,ev,input.condition,input.gw,input.gd,input.bw);
     card("Edad cronológica",ages.chronoLabel+" · "+ages.chrono+" días");
     card("Condición de nacimiento",G.birthCondition(input.gw,input.gd).label);
     card("Edad utilizada en curvas",ages.blocked?"No aplicable":ages.mode==="corregida"?"Corregida · MINSAL":"Cronológica");
-    if(ages.pma!==undefined){card("Edad postmenstrual",G.ageLabel(ages.pma));card("Edad corregida",ages.correctedLabel);card("Semanas de prematuridad",G.ageLabel(ages.missing));card("Categoría perinatal",ages.category);card("FPP estimada",ages.due);}
+    if(ages.pma!==undefined){card("Edad postmenstrual",G.ageLabel(ages.pma));card("Edad corregida",ages.correctedLabel);card("Semanas de prematuridad",G.ageLabel(ages.missing));card("Categoría perinatal",ages.category);card("Fecha probable de parto",G.formatDateCL(ages.due));}
     for(const n of ages.notes)msg(n);
     if(ages.blocked)msg(ages.blocked,"warn");
     const evaluation=G.evaluate(tables,input,ages),charts=[];
@@ -67,16 +103,41 @@
     if(evaluation.items.length){
       $("clinical").classList.remove("hidden");
       for(const r of evaluation.items){
-        addIndicator(r);
+        const pair=el("article","result-pair");
+        pair.append(addIndicator(r));
         if(r.z!==null){
-          const wrapper=el("article","chart-card");wrapper.append(el("h3","",r.label+" · "+r.short));const canvas=GrowthCharts.draw(tables,input.sex,r);wrapper.append(canvas,el("p","","OMS 2006 · "+(input.sex==="F"?"Femenino":"Masculino")+" · edad "+ages.effective+" días ("+ages.mode+") · Z "+fmt(r.z)+(r.flag?" · medición por verificar":"")));$("charts").append(wrapper);charts.push({canvas,row:r});
-        }
+          const wrapper=el("div","chart-card");
+          wrapper.append(el("h3","","Curva de crecimiento · "+r.short));
+          const canvas=GrowthCharts.draw(tables,input.sex,r);
+          wrapper.append(canvas,el("p","","OMS 2006 · "+(input.sex==="F"?"Femenino":"Masculino")+" · edad "+ages.effective+" días ("+ages.mode+") · Z "+fmt(r.z)+(r.flag?" · medición por verificar":"")));
+          pair.append(wrapper);charts.push({canvas,row:r});
+        }else pair.append(el("div","chart-card chart-unavailable","Curva no disponible para esta medición. Verifica los datos ingresados."));
+        $("indicatorResults").append(pair);
       }
-      if(charts.length===0)$("charts").append(el("p","helper","No hay mediciones válidas para graficar."));
       const ul=el("ul");for(const n of evaluation.notes)ul.append(el("li","",n));$("clinicalNotes").append(ul);
     }
-    state={input,ages,evaluation,charts};$("pdfBtn").disabled=false;$("results").scrollIntoView({block:"start"});
+    const family=G.familySummary(input,ages,evaluation);
+    renderFamily(family);
+    state={input,ages,evaluation,charts,family};$("pdfBtn").disabled=false;
+    openPane("results",true);
+
   });
+  function renderFamily(family){
+    $("familyEmpty").classList.add("hidden");$("familyContent").classList.remove("hidden");
+    $("familyDate").textContent="Control del "+family.date;
+    $("familyAge").textContent=family.context;
+    $("familyCorrection").textContent=family.correction;
+    $("familyOverview").textContent=family.overview;
+    $("familyMeaning").textContent=family.meaning;
+    $("familyCaution").textContent=family.caution;
+    const list=$("familyItems");list.replaceChildren();
+    for(const item of family.items){
+      const card=el("article","panel family-card");
+      const head=el("div","family-card-head");
+      head.append(el("h3","",item.title),el("strong","family-value",item.measure));
+      card.append(head,el("p","family-description",item.meaning),el("p","family-finding "+item.tone,item.finding));list.append(card);
+    }
+  }
   $("pdfBtn").addEventListener("click",()=>{if(!state)return;try{GrowthReport.download(state,$("observations").value);$("pdfStatus").textContent="Se solicitó la descarga del informe. Comprueba la carpeta Descargas de tu dispositivo.";}catch(e){$("pdfStatus").textContent="No se pudo generar el PDF. Vuelve a intentar.";}});
   $("clearBtn").addEventListener("click",()=>reset(true));
   window.addEventListener("pagehide",()=>reset(false));
