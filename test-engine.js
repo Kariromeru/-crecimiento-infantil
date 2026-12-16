@@ -1,5 +1,5 @@
-const fs=require("fs"),path=require("path"),assert=require("assert").strict,G=require("../engine.js");
-const t=G.validateTables(Object.fromEntries(Object.entries(G.files).map(([k,f])=>[k,G.parseTable(fs.readFileSync(path.join(__dirname,"../data",f),"utf8"))])));
+const fs=require("fs"),path=require("path"),assert=require("assert").strict,G=require("./engine.js");
+const t=G.validateTables(Object.fromEntries(Object.entries(G.files).map(([k,f])=>[k,G.parseTable(fs.readFileSync(path.join(__dirname,".",f),"utf8"))])));
 let pass=0;
 function test(name,fn){try{fn();pass++;console.log("PASS "+name);}catch(e){console.error("FAIL "+name,e);process.exitCode=1;}}
 function eq(a,b){assert.equal(a,b);}

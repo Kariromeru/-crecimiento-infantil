@@ -1,5 +1,5 @@
 const { chromium }=require("playwright"), {spawn}=require("child_process"),fs=require("fs"),path=require("path"),assert=require("assert").strict;
-const server=spawn("python",["-m","http.server","8123","--bind","127.0.0.1"],{cwd:path.join(__dirname,".."),stdio:"ignore"});
+const server=spawn("python",["-m","http.server","8123","--bind","127.0.0.1"],{cwd:__dirname,stdio:"ignore"});
 (async()=>{let browser;try{
   await new Promise(r=>setTimeout(r,600));
   browser=await chromium.launch({headless:true,...(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{}),args:["--no-sandbox"]});

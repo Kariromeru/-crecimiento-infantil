@@ -41,7 +41,7 @@
   }
   async function loadTables() {
     const ent=await Promise.all(Object.entries(files).map(async([key,name])=>{
-      const r=await fetch("./data/"+name,{cache:"default",credentials:"omit"});
+      const r=await fetch("./"+name,{cache:"default",credentials:"omit"});
       if(!r.ok)throw Error("No se pudo cargar "+name+" ("+r.status+")");
       return [key,parseTable(await r.text())];
     }));
