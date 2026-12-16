@@ -1,0 +1,5 @@
+PASS todos los 18 recursos del SW existen y se precargan
+PASS manifest relativo a Pages y PNG 192/512/maskable correctos
+PASS simulación de respuesta sin red: página, app.js y tabla OMS
+PASS no se cachean parámetros/query ni solicitudes externas
+PASS seis tablas idénticas al repositorio oficial (hash Git)

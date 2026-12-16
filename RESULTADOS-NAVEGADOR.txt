@@ -1,0 +1,1 @@
+Prueba E2E con navegador no ejecutada: el entorno no contiene el ejecutable Chromium. Se entrega tests/test-browser.js para repetirla con Playwright y Chromium instalados. No se ha probado la instalación física Android.
