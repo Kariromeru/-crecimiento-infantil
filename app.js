@@ -45,7 +45,25 @@
   }
   function reset(setToday=false){form.reset();$("dob").value="";$("evalDate").value=setToday?today():"";$("gaDays").value="";refreshCondition();clearOutput();openPane("input",false,setToday);}
   const num=id=>$(id).value===""?null:Number($(id).value);
-  function refreshCondition(){const c=G.birthCondition(num("gaWeeks"),num("gaDays"));$("conditionStatus").textContent=c.label;return c;}
+  function refreshCondition(){
+    const weeks=num("gaWeeks"),days=num("gaDays"),weight=num("birthWeight");
+    const c=G.birthCondition(weeks,days);
+    $("conditionStatus").textContent=c.label;
+    let label,detail="Referencia nacional Alarcón–Pittaluga",zone="pending";
+    if(c.code==="unknown")label="Pendiente: ingresa semanas y días gestacionales";
+    else if(weeks<24||weeks>42){label="No evaluable";detail="Edad gestacional fuera de las tablas nacionales (24–42 semanas completas).";}
+    else if(weight===null)label="Pendiente: ingresa el peso al nacer";
+    else if(!Number.isInteger(weight)||weight<100||weight>8000){label="Revisa el peso al nacer";detail="Ingresa el peso en gramos enteros, dentro del rango permitido (100–8000 g).";zone="review";}
+    else{
+      const birth=G.birthAdequacy(weeks,weight);
+      if(birth){label=birth.label;detail="Percentil: "+birth.band+" · Alarcón–Pittaluga · "+weeks+" semanas completas";zone=birth.label.startsWith("AEG")?"within":"review";}
+      else label="No evaluable con los datos ingresados";
+    }
+    $("birthAdequacyStatus").textContent=label;
+    $("birthAdequacyDetail").textContent=detail;
+    $("birthAdequacyCard").setAttribute("data-zone",zone);
+    return c;
+  }
   function card(label,value){const el=document.createElement("div"),l=document.createElement("small"),v=document.createElement("strong");el.className="age-card";l.textContent=label;v.textContent=value;el.append(l,v);$("ageResults").append(el);}
   function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
   const fmt=(v,d=2)=>v===null||v===undefined?"—":Number(v).toLocaleString("es-CL",{minimumFractionDigits:d,maximumFractionDigits:d});

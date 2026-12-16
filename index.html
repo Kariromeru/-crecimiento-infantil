@@ -43,7 +43,10 @@
         <label>Edad gestacional · días<input id="gaDays" required type="number" min="0" max="6" step="1" inputmode="numeric" placeholder="Ej. 2"></label>
         <label>Peso al nacer (gramos)<input id="birthWeight" type="number" min="100" max="8000" step="1" inputmode="numeric" placeholder="Ej. 2200"></label>
       </div>
-      <div class="auto-condition" aria-live="polite"><span>Condición de nacimiento calculada</span><strong id="conditionStatus">Pendiente: ingresa semanas y días gestacionales</strong></div>
+      <div class="perinatal-results">
+        <div class="auto-condition" aria-live="polite"><span>Condición de nacimiento</span><strong id="conditionStatus">Pendiente: ingresa semanas y días gestacionales</strong></div>
+        <div class="auto-condition birth-adequacy" id="birthAdequacyCard" data-zone="pending" aria-live="polite"><span>Adecuación del peso al nacer</span><strong id="birthAdequacyStatus">Pendiente: ingresa edad gestacional y peso al nacer</strong><small id="birthAdequacyDetail">Referencia nacional Alarcón–Pittaluga</small></div>
+      </div>
       <p class="helper">Ingresa la edad gestacional completa. Para prematuros también se necesita peso al nacer. Antes de 40 semanas postmenstruales se utilizan las curvas nacionales si la edad está dentro de su rango.</p>
     </section>
     <section class="panel"><div class="section-heading"><div><h2>Antropometría actual</h2><p>Registra solo mediciones disponibles y verificadas.</p></div></div>

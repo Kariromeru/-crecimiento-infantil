@@ -1,4 +1,4 @@
-# Crecimiento Infantil | Matrona Karina Romero — 0.5.0
+# Crecimiento Infantil | Matrona Karina Romero — 0.5.1
 Herramienta de apoyo antropométrico infantil en HTML, CSS y JavaScript, sin dependencias externas. **No validada clínicamente.**
 
 ## Publicar en tu repositorio actual (GitHub Pages)
@@ -47,3 +47,6 @@ Prueba adicional de interacción simulada: `node test-ui.js`. Para verificar el 
 
 ## Cambio v0.5.0
 Curvas Alarcón–Pittaluga antes de 40 semanas postmenstruales desde 24 semanas completas, con tramos de percentiles publicados; sin inventar Z. Clasificación de adecuación de peso al nacer según tabla III-10 MINSAL. Se conserva el cambio a OMS, las pestañas, PDF, borrado y modo offline. La interfaz utiliza denominaciones clínicas y una advertencia esencial sobre validación independiente.
+
+## Cambio v0.5.1
+En antecedentes perinatales se muestran de inmediato la condición gestacional y la adecuación del peso al nacimiento (PEG/AEG/GEG), incluyendo el tramo de percentiles nacionales. Si faltan datos, el peso es inválido o la edad gestacional está fuera de la tabla, no se asigna una categoría. La fórmula, tablas, resultados e informe PDF se mantienen intactos.

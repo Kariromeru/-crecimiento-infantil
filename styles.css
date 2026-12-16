@@ -71,3 +71,11 @@ main{max-width:1200px;padding:20px 24px 38px}
 @media(min-width:680px) and (max-width:899px){.result-pair .comparison{grid-template-columns:1fr 1fr}.app-tabs button{font-size:14px}.result-pair .chart-card{padding:12px}}
 @media(max-width:679px){main{padding:14px 12px 30px}.app-tabs{padding:6px 0;gap:4px}.app-tabs button{font-size:12px;padding:8px 4px;min-height:48px}.results-panel{padding:12px}.result-pair{padding:12px;gap:10px}.family-grid{grid-template-columns:1fr}.family-hero{padding:17px}.family-card{padding:15px}.family-hero-heading img{width:48px;height:48px}}
 @media(prefers-reduced-motion:reduce){.app-tabs button{transition:none}}
+
+/* Condición gestacional y adecuación del peso: respuesta automática al ingresar antecedentes. */
+.perinatal-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:13px 0 4px}
+.perinatal-results .auto-condition{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;margin:0;min-width:0;overflow-wrap:anywhere}
+.perinatal-results .auto-condition small{display:block;font-size:12px;line-height:1.4;font-weight:500;color:var(--muted)}
+.birth-adequacy[data-zone="within"]{background:#eef4ed;border-color:#c6dbc4;color:#33563b}
+.birth-adequacy[data-zone="review"]{background:#f8eedd;border-color:#e0cca6;color:#80532d}
+@media(max-width:600px){.perinatal-results{grid-template-columns:1fr}}

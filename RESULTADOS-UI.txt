@@ -1,3 +1,4 @@
+PASS clasificación PEG/AEG/GEG en tiempo real: término, pretérmino, datos incompletos, fuera de rango y peso inválido
 PASS calcular abre resultados con 5 pares indicador-curva
 PASS pestañas conservan evaluación y permiten solicitar PDF
 PASS modificar datos invalida resultados anteriores

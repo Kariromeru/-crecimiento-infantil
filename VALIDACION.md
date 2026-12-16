@@ -1,4 +1,4 @@
-# Evidencia de validación técnica — 0.5.0 (16/12/2026)
+# Evidencia de validación técnica — 0.5.1 (16/12/2026)
 **Validación clínica independiente no completada.** Es una herramienta de apoyo y no debe emplearse para decisiones asistenciales hasta finalizar la revisión profesional. La interfaz y el PDF incluyen esta advertencia. No se declara certificación clínica.
 
 ## Comprobaciones ejecutadas
@@ -19,3 +19,6 @@
 6. Registrar evidencia, discrepancias resueltas y firma de revisión clínica independiente antes de utilizarla con pacientes.
 
 La información numérica de referencia y sus fuentes están documentadas en REFERENCIAS.txt. El alcance OMS se limita a los días 0–1826 incluidos y AP a 24–42 semanas tabuladas, usando AP para seguimiento del prematuro únicamente antes de 40 semanas postmenstruales. 
+
+## Actualización 0.5.1
+Simulación DOM de la clasificación al nacimiento en tiempo real: comprobaciones aprobadas para PEG, AEG, GEG, gestación pretérmino y de término, ausencia de datos, valores inválidos, edad fuera de rango y reinicio. Se reutiliza birthAdequacy sin modificar las fórmulas ni las tablas. El cálculo del motor y las cinco comprobaciones estáticas PWA se volvieron a ejecutar satisfactoriamente. No se realizó una prueba clínica o física de Android nueva.
